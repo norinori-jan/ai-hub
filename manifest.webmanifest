@@ -1,18 +1,32 @@
 {
   "id": "./",
-  "name": "AI-HUB｜しらべる・社内IT実務学習",
+  "name": "AI-HUB｜IT実務ナビ・音声講義",
   "short_name": "AI-HUB",
-  "description": "社内ITの索引・実技問題・操作手順をオフラインでも学習できるナレッジハブ",
+  "description": "社内IT実務を基礎から応用まで学び、日本語音声講義を端末に保存してオフラインでも聴ける学習ハブ",
   "lang": "ja",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#0f1117",
-  "theme_color": "#0f1117",
+  "background_color": "#f2f6fc",
+  "theme_color": "#075fc7",
   "orientation": "any",
-  "categories": ["education", "productivity", "utilities"],
+  "categories": [
+    "education",
+    "productivity",
+    "utilities"
+  ],
   "icons": [
-    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
   ]
 }
