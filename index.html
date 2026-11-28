@@ -337,6 +337,25 @@ label{color:#40536d;font-size:14px}
     <div class="dim" style="margin-top:4px">索引を選ぶ → 意味を理解 → 確認手順を実行 → 障害時の初動 → 報告。まずは毎日60〜90分、手を動かして覚えます。</div>
     <div class="practice-stats"><div><b id="prCount">—</b><span class="dim">索引項目</span></div><div><b id="prDone">0</b><span class="dim">学習済み</span></div><div><b>30日</b><span class="dim">集中コース</span></div></div>
   </div>
+  <div class="card" id="audioAcademy">
+    <h2>🎧 音声講義｜通勤中に聴く IT実務マスター</h2>
+    <div class="dim">基礎から応用・総合演習まで、日本語で順番に学べます。講義本文は端末に保存されます。再生には端末・ブラウザの日本語音声が必要です。</div>
+    <label for="lectureSelect">講義を選ぶ</label>
+    <select id="lectureSelect" style="width:100%;margin:6px 0 10px"></select>
+    <div class="row" style="align-items:center;flex-wrap:wrap">
+      <button class="pri" id="lecturePlay">▶ 聴く</button>
+      <button id="lecturePause">⏸ 一時停止</button>
+      <button id="lectureStop">■ 停止</button>
+      <label style="display:flex;align-items:center;gap:6px">速度
+        <select id="lectureRate" style="width:auto"><option value="0.85">ゆっくり</option><option value="1" selected>標準</option><option value="1.15">少し速く</option><option value="1.3">速く</option></select>
+      </label>
+    </div>
+    <div id="lectureStatus" class="dim" role="status" aria-live="polite" style="margin-top:9px">講義データを読み込んでいます…</div>
+    <div id="lectureVoiceStatus" class="home-tip">日本語音声を確認しています。完全オフライン再生には、端末にインストール済みの日本語音声が必要です。</div>
+    <details style="margin-top:10px"><summary>講義本文を読む（再生と同じ内容）</summary><div id="lectureText" class="dim" style="white-space:pre-wrap;margin-top:9px"></div></details>
+    <div class="row" style="margin-top:10px"><button class="sm" id="lecturePrev">← 前の講義</button><button class="sm" id="lectureNext">次の講義 →</button></div>
+    <div class="dim" style="margin-top:8px">※音声は端末の読み上げ機能で生成します。MP3ファイルを作る方式ではありません。通信を切った状態で再生できるか、最初に一度テストしてください。</div>
+  </div>
   <div class="card">
     <input id="prSearch" type="search" placeholder="索引番号・用語・困っている症状で検索（例：NW-002 / DNS / ネットにつながらない）">
     <div class="practice-tools" id="prCats">
@@ -1865,6 +1884,57 @@ document.getElementById('pwaInstallBtn')?.addEventListener('click',async()=>{
 ahOfflineStatus();
 
 window.__ah={get PACK(){return PACK},get PKD(){return PKD},get MINED(){return MINED},get LAST(){return LAST},get RULES(){return RULES},get MEM(){return MEM},get FB(){return FB},boost,allDocs};
+})();
+</script>
+<script>
+(function(){
+  const $=id=>document.getElementById(id);
+  const select=$('lectureSelect'),status=$('lectureStatus'),voiceStatus=$('lectureVoiceStatus'),body=$('lectureText');
+  if(!select||!status||!body)return;
+  let lessons=[],index=0,parts=[],partIndex=0,playing=false;
+  const supported=('speechSynthesis' in window)&&('SpeechSynthesisUtterance' in window);
+  function voices(){return supported?speechSynthesis.getVoices().filter(v=>/^ja([_-]|$)/i.test(v.lang||'')):[]}
+  function updateVoice(){
+    if(!supported){voiceStatus.textContent='このブラウザは音声読み上げに対応していません。講義本文は読めます。';return}
+    const list=voices(),local=list.filter(v=>v.localService);
+    if(local.length)voiceStatus.textContent='日本語音声：'+local.map(v=>v.name).join('、')+'。端末内音声として認識されています。機内モードでも一度再生テストしてください。';
+    else if(list.length)voiceStatus.textContent='日本語音声は見つかりましたが、端末内音声と確認できません。通信を切ると再生できない場合があります。端末設定で日本語音声を追加してください。';
+    else voiceStatus.textContent='日本語音声が見つかりません。端末の音声・読み上げ設定から日本語音声をインストールしてください。';
+  }
+  function show(){
+    if(!lessons.length)return;
+    const l=lessons[index];select.value=String(index);
+    body.textContent=l.script;
+    status.textContent=(index+1)+' / '+lessons.length+'｜'+l.level+'｜約'+l.minutes+'分｜関連：'+l.domains.join('・');
+  }
+  function stop(){if(supported)speechSynthesis.cancel();playing=false;parts=[];partIndex=0}
+  function speakNext(){
+    if(!playing||partIndex>=parts.length){playing=false;status.textContent='講義を最後まで再生しました。お疲れさまでした。';return}
+    const u=new SpeechSynthesisUtterance(parts[partIndex]);u.lang='ja-JP';u.rate=Number($('lectureRate').value||1);
+    const vs=voices();const v=vs.find(x=>x.localService)||vs[0];if(v)u.voice=v;
+    u.onend=()=>{partIndex++;speakNext()};
+    u.onerror=e=>{playing=false;status.textContent='音声再生エラー：'+(e.error||'不明')+'。講義本文は下から読めます。'};
+    speechSynthesis.speak(u);
+  }
+  function play(){
+    if(!supported){status.textContent='このブラウザでは音声再生できません。本文を表示しています。';return}
+    if(!lessons.length)return;
+    stop();parts=lessons[index].script.split(/(?<=[。！？])\s*|\n+/).map(x=>x.trim()).filter(Boolean);
+    partIndex=0;playing=true;status.textContent='再生中：'+lessons[index].title;speakNext();
+  }
+  select.addEventListener('change',()=>{stop();index=Number(select.value)||0;show()});
+  $('lecturePlay').addEventListener('click',play);
+  $('lecturePause').addEventListener('click',()=>{if(!supported)return;if(speechSynthesis.paused){speechSynthesis.resume();status.textContent='再生を再開しました'}else if(speechSynthesis.speaking){speechSynthesis.pause();status.textContent='一時停止中'}}); 
+  $('lectureStop').addEventListener('click',()=>{stop();show();status.textContent='停止しました。'});
+  $('lecturePrev').addEventListener('click',()=>{stop();index=Math.max(0,index-1);show()});
+  $('lectureNext').addEventListener('click',()=>{stop();index=Math.min(lessons.length-1,index+1);show()});
+  if(supported)speechSynthesis.onvoiceschanged=updateVoice;
+  fetch('./knowledge-packs/audio-lectures-ja.json').then(r=>{if(!r.ok)throw new Error('講義データを取得できません');return r.json()}).then(data=>{
+    lessons=Array.isArray(data.lessons)?data.lessons:[];
+    select.innerHTML=lessons.map((l,i)=>'<option value="'+i+'">'+l.id+'｜'+l.level+'｜'+l.title+'</option>').join('');
+    if(!lessons.length)throw new Error('講義データが空です');
+    show();updateVoice();
+  }).catch(e=>{status.textContent='講義データを読み込めません：'+e.message+'。オンラインで一度開き、オフライン用データを保存してください。'});
 })();
 </script>
 </body>
