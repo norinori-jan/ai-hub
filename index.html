@@ -338,6 +338,25 @@ label{color:#40536d;font-size:14px}
     <div class="practice-stats"><div><b id="prCount">—</b><span class="dim">索引項目</span></div><div><b id="prDone">0</b><span class="dim">学習済み</span></div><div><b>30日</b><span class="dim">集中コース</span></div></div>
   </div>
   <div class="card" id="audioAcademy">
+    <div class="card" id="commuteAudioPlayer" style="margin:12px 0;padding:14px;background:#eef5ff;border:1px solid #b8d2f5">
+      <h3 style="margin:0 0 8px">🎧 通勤用オフライン音声プレーヤー</h3>
+      <div id="commuteAudioTitle" style="font-weight:700">講義を選択してください</div>
+      <div id="commuteAudioStatus" class="dim" role="status" aria-live="polite">MP3音声の準備状態を確認しています。</div>
+      <audio id="commuteAudio" preload="metadata" playsinline style="width:100%;margin:10px 0"></audio>
+      <div class="row" style="gap:8px;flex-wrap:wrap">
+        <button type="button" class="pri" id="commutePlay">▶ 再生</button>
+        <button type="button" id="commutePause">⏸ 一時停止</button>
+        <button type="button" id="commuteStop">■ 停止</button>
+        <button type="button" id="commutePrev">← 前へ</button>
+        <button type="button" id="commuteNext">次へ →</button>
+      </div>
+      <div class="row" style="align-items:center;margin-top:8px;gap:8px">
+        <label for="commuteRate">再生速度</label>
+        <select id="commuteRate" style="width:auto"><option value="0.8">0.8倍</option><option value="1" selected>1.0倍</option><option value="1.15">1.15倍</option><option value="1.3">1.3倍</option></select>
+        <a id="commuteDownload" hidden download>この講義を保存</a>
+      </div>
+      <div class="dim" style="margin-top:8px">MP3を用意した講義は、このプレーヤーで再生・保存できます。iPhoneの画面ロック中や別アプリ使用中の再生は、実機で確認します。</div>
+    </div>
     <h2>🎧 音声講義｜通勤中に聴く IT実務マスター</h2>
     <div class="dim">基礎から応用・総合演習まで、日本語で順番に学べます。講義本文は端末に保存されます。再生には端末・ブラウザの日本語音声が必要です。</div>
     <label for="lectureSelect">講義を選ぶ</label>
@@ -1935,6 +1954,49 @@ window.__ah={get PACK(){return PACK},get PKD(){return PKD},get MINED(){return MI
     if(!lessons.length)throw new Error('講義データが空です');
     show();updateVoice();
   }).catch(e=>{status.textContent='講義データを読み込めません：'+e.message+'。オンラインで一度開き、オフライン用データを保存してください。'});
+})();
+</script>
+<script>
+(function(){
+ const audio=document.getElementById('commuteAudio');
+ const select=document.getElementById('lectureSelect');
+ const status=document.getElementById('commuteAudioStatus');
+ const title=document.getElementById('commuteAudioTitle');
+ if(!audio||!select||!status)return;
+ let lessons=[],current=0;
+ const $=id=>document.getElementById(id);
+ function load(i){
+  if(!lessons.length)return;
+  current=Math.max(0,Math.min(lessons.length-1,i));
+  const l=lessons[current];select.value=String(current);title.textContent=l.id+'｜'+l.title;
+  const src=l.audioUrl||l.audio||'';
+  audio.pause();audio.removeAttribute('src');audio.load();
+  if(src){
+   audio.src=new URL(src,document.baseURI).href;
+   $('commuteDownload').href=audio.src;$('commuteDownload').hidden=false;
+   status.textContent='MP3音声あり。再生または保存できます。';
+  }else{
+   $('commuteDownload').hidden=true;
+   status.textContent='この講義のMP3はまだ登録されていません。講義本文の読み上げは下の従来プレーヤーで利用できます。';
+  }
+  if('mediaSession' in navigator){
+   navigator.mediaSession.metadata=new MediaMetadata({title:l.title,artist:'AI-HUB 日本語IT実務講義',album:'通勤用音声講義'});
+   navigator.mediaSession.setActionHandler('play',()=>audio.play());
+   navigator.mediaSession.setActionHandler('pause',()=>audio.pause());
+   navigator.mediaSession.setActionHandler('previoustrack',()=>load(current-1));
+   navigator.mediaSession.setActionHandler('nexttrack',()=>load(current+1));
+   navigator.mediaSession.setActionHandler('stop',()=>{audio.pause();audio.currentTime=0});
+  }
+ }
+ $('commutePlay').addEventListener('click',()=>{if(audio.src)audio.play().catch(e=>status.textContent='再生できません：'+e.message);else status.textContent='この講義のMP3音声はまだ用意されていません。'});
+ $('commutePause').addEventListener('click',()=>audio.pause());
+ $('commuteStop').addEventListener('click',()=>{audio.pause();audio.currentTime=0});
+ $('commutePrev').addEventListener('click',()=>load(current-1));
+ $('commuteNext').addEventListener('click',()=>load(current+1));
+ $('commuteRate').addEventListener('change',e=>audio.playbackRate=Number(e.target.value));
+ select.addEventListener('change',()=>load(Number(select.value)));
+ audio.addEventListener('ended',()=>{if(current<lessons.length-1){load(current+1);if(audio.src)audio.play().catch(()=>{});}});
+ fetch('./knowledge-packs/audio-lectures-ja.json').then(r=>r.json()).then(d=>{lessons=d.lessons||[];load(Number(select.value)||0)}).catch(()=>status.textContent='講義一覧を読み込めません。オンラインで開き直してください。');
 })();
 </script>
 </body>
