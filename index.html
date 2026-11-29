@@ -1933,7 +1933,7 @@ window.__ah={get PACK(){return PACK},get PKD(){return PKD},get MINED(){return MI
     else if(list.length)voiceStatus.textContent='日本語音声は見つかりましたが、端末内音声と確認できません。通信を切ると再生できない場合があります。端末設定で日本語音声を追加してください。';
     else voiceStatus.textContent='日本語音声が見つかりません。端末の音声・読み上げ設定から日本語音声をインストールしてください。';
   }
-  let lectureFontSize=Number(localStorage.getItem('aiHubLectureFontSize')||20);
+  let lectureFontSize=20;try{lectureFontSize=Number(localStorage.getItem('aiHubLectureFontSize')||20)}catch(_){}
   lectureFontSize=Math.max(16,Math.min(34,lectureFontSize));
   function applyLectureFont(){
     body.style.fontSize=lectureFontSize+'px';
@@ -1978,6 +1978,7 @@ window.__ah={get PACK(){return PACK},get PKD(){return PKD},get MINED(){return MI
     catch(_){alert('TablePadへの受け渡しに失敗しました。もう一度お試しください。')}
   });
   applyLectureFont();
+  window.addEventListener('aihub-lecture-change',e=>{const n=Number(e.detail&&e.detail.index);if(Number.isInteger(n)&&n>=0&&n<lessons.length){stop();index=n;show()}});
   select.addEventListener('change',()=>{stop();index=Number(select.value)||0;show()});
   $('lecturePlay').addEventListener('click',play);
   $('lecturePause').addEventListener('click',()=>{if(!supported)return;if(speechSynthesis.paused){speechSynthesis.resume();status.textContent='再生を再開しました'}else if(speechSynthesis.speaking){speechSynthesis.pause();status.textContent='一時停止中'}}); 
@@ -2005,7 +2006,7 @@ window.__ah={get PACK(){return PACK},get PKD(){return PKD},get MINED(){return MI
  function load(i){
   if(!lessons.length)return;
   current=Math.max(0,Math.min(lessons.length-1,i));
-  const l=lessons[current];select.value=String(current);title.textContent=l.id+'｜'+l.title;
+  const l=lessons[current];select.value=String(current);if(select.options.length)window.dispatchEvent(new CustomEvent('aihub-lecture-change',{detail:{index:current}}));title.textContent=l.id+'｜'+l.title;
   const src=l.audioUrl||l.audio||'';
   audio.pause();audio.removeAttribute('src');audio.load();
   if(src){
