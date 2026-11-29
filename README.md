@@ -113,3 +113,9 @@ AI-HUBはPWAとしてホーム画面／デスクトップに追加でき、教�
 - 注意：完全オフライン再生には端末内の日本語音声が必要です。画面ロック中の継続再生はOS・ブラウザに依存するため、通勤前に実機で確認してください。
 
 詳しい学習順は [全分野マスター・学習カリキュラム](docs/MASTER-TRAINING-CURRICULUM.md) を参照してください。
+
+
+## VOICEVOXで講義音声を作成（Windows）
+
+- [Windows向けVOICEVOX音声制作ガイド](docs/VOICEVOX-WINDOWS-GUIDE.md)：無料のローカル音声合成でL01〜L32のWAVを生成する手順。
+- [音声生成スクリプト](scripts/voicevox-generate.ps1)：まずL01だけ生成して音質を確認し、その後に全講義を生成できます。GitHubへの音声アップロードは自動では行いません。
