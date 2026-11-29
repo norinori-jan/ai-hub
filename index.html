@@ -371,7 +371,20 @@ label{color:#40536d;font-size:14px}
     </div>
     <div id="lectureStatus" class="dim" role="status" aria-live="polite" style="margin-top:9px">講義データを読み込んでいます…</div>
     <div id="lectureVoiceStatus" class="home-tip">日本語音声を確認しています。完全オフライン再生には、端末にインストール済みの日本語音声が必要です。</div>
-    <details style="margin-top:10px"><summary>講義本文を読む（再生と同じ内容）</summary><div id="lectureText" class="dim" style="white-space:pre-wrap;margin-top:9px"></div></details>
+    <div class="row" style="align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0 6px">
+      <b>文字の大きさ</b>
+      <button type="button" class="sm" id="lectureFontDown" aria-label="文字を小さく">A−</button>
+      <button type="button" class="sm" id="lectureFontUp" aria-label="文字を大きく">A＋</button>
+      <button type="button" class="sm" id="lectureFontReset">標準</button>
+      <span id="lectureFontLabel" class="dim">文字 20px</span>
+    </div>
+    <details open style="margin-top:10px"><summary>📖 講義本文・大きな文字で読む</summary><div id="lectureText" class="dim" style="white-space:pre-wrap;margin-top:9px;font-size:20px;line-height:1.9"></div></details>
+    <div class="card" style="margin-top:12px">
+      <b>📚 講義一覧・関連分野</b>
+      <div class="dim">講義を選ぶと本文が切り替わります。関連分野を見ながら、つながりを意識して学べます。</div>
+      <div id="lectureCatalog" style="display:grid;gap:8px;margin-top:10px"></div>
+      <button type="button" class="sm" id="lectureToTable" style="margin-top:10px">📋 講義一覧をTablePadで見る</button>
+    </div>
     <div class="row" style="margin-top:10px"><button class="sm" id="lecturePrev">← 前の講義</button><button class="sm" id="lectureNext">次の講義 →</button></div>
     <div class="dim" style="margin-top:8px">※音声は端末の読み上げ機能で生成します。MP3ファイルを作る方式ではありません。通信を切った状態で再生できるか、最初に一度テストしてください。</div>
   </div>
@@ -1920,11 +1933,24 @@ window.__ah={get PACK(){return PACK},get PKD(){return PKD},get MINED(){return MI
     else if(list.length)voiceStatus.textContent='日本語音声は見つかりましたが、端末内音声と確認できません。通信を切ると再生できない場合があります。端末設定で日本語音声を追加してください。';
     else voiceStatus.textContent='日本語音声が見つかりません。端末の音声・読み上げ設定から日本語音声をインストールしてください。';
   }
+  let lectureFontSize=Number(localStorage.getItem('aiHubLectureFontSize')||20);
+  lectureFontSize=Math.max(16,Math.min(34,lectureFontSize));
+  function applyLectureFont(){
+    body.style.fontSize=lectureFontSize+'px';
+    body.style.lineHeight=lectureFontSize>=26?'1.8':'1.9';
+    const label=$('lectureFontLabel');if(label)label.textContent='文字 '+lectureFontSize+'px';
+    try{localStorage.setItem('aiHubLectureFontSize',String(lectureFontSize))}catch(_){}
+  }
+  function renderCatalog(){
+    const box=$('lectureCatalog');if(!box)return;
+    box.innerHTML=lessons.map((l,i)=>'<button type="button" class="sm" data-lecture-index="'+i+'" style="text-align:left;white-space:normal;padding:10px"><b>'+l.id+'｜'+l.level+'｜'+l.title+'</b><div class="dim" style="margin-top:4px">約'+l.minutes+'分 ・ 関連：'+l.domains.join('・')+(l.audioUrl?' ・ 🎧 MP3':'')+'</div></button>').join('');
+  }
   function show(){
     if(!lessons.length)return;
     const l=lessons[index];select.value=String(index);
     body.textContent=l.script;
     status.textContent=(index+1)+' / '+lessons.length+'｜'+l.level+'｜約'+l.minutes+'分｜関連：'+l.domains.join('・');
+    renderCatalog();
   }
   function stop(){if(supported)speechSynthesis.cancel();playing=false;parts=[];partIndex=0}
   function speakNext(){
@@ -1941,6 +1967,17 @@ window.__ah={get PACK(){return PACK},get PKD(){return PKD},get MINED(){return MI
     stop();parts=lessons[index].script.split(/(?<=[。！？])\s*|\n+/).map(x=>x.trim()).filter(Boolean);
     partIndex=0;playing=true;status.textContent='再生中：'+lessons[index].title;speakNext();
   }
+  $('lectureFontDown')?.addEventListener('click',()=>{lectureFontSize=Math.max(16,lectureFontSize-2);applyLectureFont()});
+  $('lectureFontUp')?.addEventListener('click',()=>{lectureFontSize=Math.min(34,lectureFontSize+2);applyLectureFont()});
+  $('lectureFontReset')?.addEventListener('click',()=>{lectureFontSize=20;applyLectureFont()});
+  $('lectureCatalog')?.addEventListener('click',e=>{const b=e.target.closest('[data-lecture-index]');if(!b)return;stop();index=Number(b.dataset.lectureIndex)||0;show();$('lectureText').scrollIntoView({behavior:'smooth',block:'start'})});
+  $('lectureToTable')?.addEventListener('click',()=>{
+    const rows=[['講義ID','レベル','講義名','時間','関連分野'],...lessons.map(l=>[l.id,l.level,l.title,l.minutes+'分',l.domains.join('・')])];
+    const action={op:'table',title:'AI-HUB 日本語音声講義一覧',rows};
+    try{localStorage.setItem('tp_set_transfer',JSON.stringify(action));const encoded=btoa(unescape(encodeURIComponent(JSON.stringify(action))));location.href=new URL('../table-pad/',location.href).href+'#act='+encodeURIComponent(encoded)}
+    catch(_){alert('TablePadへの受け渡しに失敗しました。もう一度お試しください。')}
+  });
+  applyLectureFont();
   select.addEventListener('change',()=>{stop();index=Number(select.value)||0;show()});
   $('lecturePlay').addEventListener('click',play);
   $('lecturePause').addEventListener('click',()=>{if(!supported)return;if(speechSynthesis.paused){speechSynthesis.resume();status.textContent='再生を再開しました'}else if(speechSynthesis.speaking){speechSynthesis.pause();status.textContent='一時停止中'}}); 
