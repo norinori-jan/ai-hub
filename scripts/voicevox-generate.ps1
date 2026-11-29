@@ -19,7 +19,9 @@ try {
 }
 if (-not (Test-Path -LiteralPath $LessonsJson)) { throw "講義JSONが見つかりません: $LessonsJson" }
 
-$lessons = Get-Content -LiteralPath $LessonsJson -Raw -Encoding UTF8 | ConvertFrom-Json
+$lessonPack = Get-Content -LiteralPath $LessonsJson -Raw -Encoding UTF8 | ConvertFrom-Json
+$lessons = @($lessonPack.lessons)
+if ($lessons.Count -eq 0) { throw "講義JSONにlessonsがありません。" }
 if ($LessonId) {
   $lessons = @($lessons | Where-Object { $_.id -eq $LessonId })
   if ($lessons.Count -eq 0) { throw "指定した講義IDがありません: $LessonId" }
