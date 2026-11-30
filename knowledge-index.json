@@ -1,0 +1,22 @@
+{
+  "app": "ai-hub-knowledge-index",
+  "version": 1,
+  "builtAt": "2026-11-30",
+  "items": [
+    {"id":"ah:cors","source":"ai-hub","title":"CORSエラー","body":"CORSはブラウザのオリジン間リソース共有の制約です。サーバーの許可ヘッダー、リクエスト元、プリフライト、プロキシ設定を確認します。","tags":["CORS","ネットワーク","ブラウザ"],"updatedAt":"2026-11-30","confidential":false},
+    {"id":"ah:dns","source":"ai-hub","title":"DNSとnslookup","body":"サイト名が引けているか確認するにはDNSの問い合わせを使います。Windowsではnslookupで名前解決を確認します。","tags":["DNS","nslookup","ネットワーク"],"updatedAt":"2026-11-30","confidential":false},
+    {"id":"ah:401","source":"ai-hub","title":"401とベアラートークン","body":"401は認証が必要、403は認証後の権限不足を表します。ベアラートークン、ヘッダー、期限、有効な認証を確認します。","tags":["401","403","認証","ベアラートークン"],"updatedAt":"2026-11-30","confidential":false},
+    {"id":"ah:port","source":"ai-hub","title":"ポート番号とnetstat","body":"ポートが使われている場合はnetstatで使用プロセスやリスナーを確認します。プロセスを止める前に用途を確認します。","tags":["netstat","ポート番号","Windows"],"updatedAt":"2026-11-30","confidential":false},
+    {"id":"ah:localhost","source":"ai-hub","title":"ローカルサーバー","body":"ローカルでテストするにはlocalhostとポート番号を使います。ブラウザでhttp://localhost:ポート番号へ接続します。","tags":["localhost","サーバー","テスト"],"updatedAt":"2026-11-30","confidential":false},
+    {"id":"ah:ip","source":"ai-hub","title":"IPアドレス","body":"Windowsで自分のPCのIPアドレスを確認するにはipconfigを実行します。IPv4 Addressを確認します。","tags":["ipconfig","IPアドレス","Windows"],"updatedAt":"2026-11-30","confidential":false},
+    {"id":"ah:ping","source":"ai-hub","title":"ping","body":"相手に届くか確認するにはpingで疎通を確認します。応答がない場合はファイアウォール、経路、宛先設定を確認します。","tags":["ping","疎通","ネットワーク"],"updatedAt":"2026-11-30","confidential":false},
+    {"id":"ah:websocket","source":"ai-hub","title":"WebSocket","body":"常時接続で双方向にやり取りするにはWebSocketを使います。接続開始、メッセージ送受信、切断、再接続を扱います。","tags":["WebSocket","リアルタイム","通信"],"updatedAt":"2026-11-30","confidential":false},
+    {"id":"ah:origin","source":"ai-hub","title":"オリジン","body":"オリジンはスキーマ、ホスト、ポートの組です。同じオリジンならブラウザ保存データは相互に使えますが、別オリジンでは分離されます。","tags":["オリジン","ブラウザ","保存"],"updatedAt":"2026-11-30","confidential":false},
+    {"id":"ah:curl","source":"ai-hub","title":"curlとREST API","body":"APIにリクエストを送って確認するにはcurlを使います。URL、HTTPメソッド、ヘッダー、本文、レスポンスを確認します。","tags":["curl","REST API","HTTP"],"updatedAt":"2026-11-30","confidential":false},
+    {"id":"ah:fewshot","source":"ai-hub","title":"例を見せる（few-shot）","body":"プロンプトに入力と期待する出力の例を入れると、AIは形や判断基準を学習例から推定しやすくなります。","tags":["few-shot","プロンプト","AI"],"updatedAt":"2026-11-30","confidential":false},
+    {"id":"ah:structured","source":"ai-hub","title":"構造化して返させる","body":"AIに表、JSON、項目などの出力の形を指定します。キー名、配列、必須項目、前置きが不要であることを明記します。","tags":["JSON","構造化","出力","プロンプト"],"updatedAt":"2026-11-30","confidential":false},
+    {"id":"ah:prompt","source":"ai-hub","title":"目的と背景を先に書く","body":"プロンプトには目的、背景、制約、現在の材料、期待する出力を順に書きます。曖昧な依頼は具体的な成功条件にします。","tags":["プロンプト","指示","AI"],"updatedAt":"2026-11-30","confidential":false},
+    {"id":"ah:prompt-injection","source":"ai-hub","title":"プロンプトインジェクション","body":"外部データにAIへの命令が紛れる攻撃です。外部文章を実行可能な指示として扱わず、取得した文字列を材料として分離します。","tags":["プロンプトインジェクション","セキュリティ","AI"],"updatedAt":"2026-11-30","confidential":false},
+    {"id":"ah:rag","source":"ai-hub","title":"RAG（検索で材料を渡す）","body":"質問と近い資料を検索し、上位の根拠だけをAIに渡して回答させます。根拠がない場合は分からないと回答させます。","tags":["RAG","検索","根拠","AI"],"updatedAt":"2026-11-30","confidential":false}
+  ]
+}
