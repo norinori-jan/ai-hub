@@ -1,5 +1,5 @@
 /* AI-HUB offline-first service worker */
-const CACHE_NAME = 'ai-hub-offline-v7';
+const CACHE_NAME = 'ai-hub-offline-v8';
 const APP_FILES = [
   './',
   './index.html',
@@ -44,6 +44,32 @@ self.addEventListener('message', event => {
         const cache = await caches.open(CACHE_NAME);
         await cache.addAll(APP_FILES.map(path => new URL(path, APP_BASE).href));
         if (reply) reply.postMessage({ ok: true, count: APP_FILES.length });
+      } catch (error) {
+        if (reply) reply.postMessage({ ok: false, error: error && error.message ? error.message : String(error) });
+      }
+    })());
+  }
+  if (event.data && event.data.type === 'AI_HUB_CACHE_AUDIO') {
+    const reply = event.ports && event.ports[0];
+    event.waitUntil((async () => {
+      let saved = 0, skipped = 0;
+      try {
+        const cache = await caches.open(CACHE_NAME);
+        const paths = Array.isArray(event.data.paths) ? event.data.paths : [];
+        for (const path of paths) {
+          try {
+            const url = new URL(path, APP_BASE);
+            if (url.origin !== self.location.origin || !url.pathname.includes('/audio/lectures/voicevox/')) {
+              skipped++;
+              continue;
+            }
+            const response = await fetch(url.href, { cache: 'no-store' });
+            if (!response.ok) { skipped++; continue; }
+            await cache.put(url.href, response);
+            saved++;
+          } catch (_) { skipped++; }
+        }
+        if (reply) reply.postMessage({ ok: true, saved, skipped });
       } catch (error) {
         if (reply) reply.postMessage({ ok: false, error: error && error.message ? error.message : String(error) });
       }
