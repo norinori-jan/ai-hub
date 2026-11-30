@@ -118,4 +118,5 @@ AI-HUBはPWAとしてホーム画面／デスクトップに追加でき、教�
 ## VOICEVOXで講義音声を作成（Windows）
 
 - [Windows向けVOICEVOX音声制作ガイド](docs/VOICEVOX-WINDOWS-GUIDE.md)：無料のローカル音声合成でL01〜L32のWAVとMP3を必ず生成する手順。
-- [音声生成スクリプト](scripts/voicevox-generate.ps1)：まずL01だけ生成して音質を確認し、その後に全講義を生成できます。MP3はffmpegで毎回自動生成します。生成音声のGitHub登録は手動です。
+- [音声生成スクリプト](scripts/voicevox-generate.ps1)：まずL01だけ生成して音質を確認し、その後に全講義を生成できます。MP3はffmpegで毎回必須生成します。
+- [音声公開スクリプト](scripts/publish-voicevox-audio.ps1)：生成済みMP3だけを確認付きでGit commit・pushします。WAVは公開しません。
