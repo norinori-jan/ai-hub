@@ -59,8 +59,8 @@ L01の音質と読み方を確認してから、全講義を生成します。
 2. 話者の利用条件・クレジット要件を確認します。
 3. 公開してよい音声であることと、ファイル容量を確認します。
 4. リポジトリ直下のPowerShellで `.scripts\publish-voicevox-audio.ps1 -LessonId L01` を実行します。ファイル容量を確認し、表示された確認で `Y` を入力すると、L01.mp3だけをGitへ追加してcommit・pushします。Git認証が求められた場合はGitHubの案内に従います。
-5. 手動で行う場合はGitHub Desktopで `audio/lectures/voicevox/L01.mp3` だけを追加し、commit・pushしても構いません。WAVは公開不要です。
-5. GitHub Pagesへの反映後、AI-HUBを再読み込みするとプレーヤーが音声を読み込みます。
+6. 手動で行う場合はGitHub Desktopで `audio/lectures/voicevox/L01.mp3` だけを追加し、commit・pushしても構いません。WAVは公開不要です。
+7. GitHub Pagesへの反映後、AI-HUBを再読み込みするとプレーヤーが音声を読み込みます。
 
 32講義を一度に追加せず、最初はL01だけを公開して容量と利用条件を確認してください。音声ファイルは大きくなりやすいため、通常利用にはMP3を推奨します。WAVは元データ・編集用としてPCに保管できます。
 
