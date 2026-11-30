@@ -21,7 +21,7 @@
 | 項目 | 型 | 意味 |
 |---|---|---|
 | `id` | string | リポジトリ名と元IDを結合した一意値 |
-| `source` | string | `sample`（手作り見本） / `knowledge-dictionary` / `quick-ref` |
+| `source` | string | `sample`（手作り見本） / `repository-derived`（リポジトリ資料由来） / `knowledge-dictionary` / `quick-ref`（実エクスポート） |
 | `title` | string | 検索と表示に使う見出し |
 | `body` | string | 検索対象の本文。秘密行と保護本文を除く |
 | `tags` | string[] | 分類用タグ |
@@ -37,8 +37,10 @@
 - トークン、パスワード、鍵、認証ヘッダー、秘密らしい長い文字列を含む行は対象外。
 - 暗号化ファイルは解読せず対象外。
 - 知識辞書の項目は、保護フラグが無くても各項目本文を秘密候補検査する。
-- `knowledge-index.json` の現在の15項目は手作り見本なので `source: "sample"`。JSONエクスポートから取り込んだ項目は `source: "quick-ref"` または `source: "knowledge-dictionary"` とし、`sourceId` に元IDを記録する。
-- 取り込みは `tools/import-knowledge.js` を使う。入力JSONは `tools/import-input/` に置き、このフォルダーは `.gitignore` 対象。
+- 手作りの見本は `source: "sample"`、リポジトリ資料から今回作った説明データは `source: "repository-derived"`。実エクスポートから取り込んだ項目は `source: "quick-ref"` または `source: "knowledge-dictionary"` とし、`sourceId` に元IDを記録する。
+- 今回の入力JSONには `provenance: "repository-derived"` を付けた。実ユーザーのエクスポートではない。実エクスポートにはこの指定を付けず、アプリ名が `source` になる。
+- 取り込みは `tools/import-knowledge.js` を使う。既存項目は保持し、同じIDだけ更新する。入力JSONは `tools/import-input/` に置き、このフォルダーは `.gitignore` 対象。
+- 現在の `knowledge-index.json` は手作り見本15件とリポジトリ資料由来6件。
 
 ## 見本
 

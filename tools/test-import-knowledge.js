@@ -4,7 +4,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const cp = require('child_process');
-const { importKnowledgeDictionary, importQuickRef } = require('./import-knowledge.js');
+const { importKnowledgeDictionary, importQuickRef, mergeIndex, sourceName } = require('./import-knowledge.js');
 
 const qr = importQuickRef({
   items: [
@@ -38,25 +38,37 @@ assert.ok(!JSON.stringify(kd.items).includes('保護質問'));
 assert.strictEqual(kd.excluded, 4);
 console.log('PASS knowledge-dictionary: 項目とQ&Aの機密マークを除外');
 
+const merged = mergeIndex(
+  { app: 'ai-hub-knowledge-index', version: 1, items: [{ id: 'keep', source: 'sample', title: '既存項目' }, { title: 'IDなし項目' }, { id: 'replace', title: '旧版' }] },
+  { app: 'ai-hub-knowledge-index', version: 1, items: [{ id: 'replace', title: '新版' }, { id: 'add', title: '追加項目' }] }
+);
+assert.deepStrictEqual(merged.items.map((item) => item.id), ['keep', undefined, 'replace', 'add']);
+assert.strictEqual(merged.items[2].title, '新版');
+console.log('PASS merge: 既存項目を保持し、同じIDは更新');
+assert.strictEqual(sourceName({ provenance: 'repository-derived' }, 'quick-ref'), 'repository-derived');
+assert.strictEqual(sourceName({}, 'quick-ref'), 'quick-ref');
+console.log('PASS provenance: 実エクスポートとリポジトリ由来データを区別');
+
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'ai-hub-import-'));
 try {
   const qrPath = path.join(tmp, 'quick-ref.json');
   const kdPath = path.join(tmp, 'knowledge-dictionary.json');
   const outPath = path.join(tmp, 'knowledge-index.json');
-  const qrInput = { items: [{ id: 'qr-1', title: 'quick-ref項目', body: '通常の内容' }, { id: 'qr-secret', title: '伏せる題名', body: '内容', encrypted: true }] };
-  const kdInput = { entries: [{ id: 'kd-1', term: '辞書項目', oneLine: '通常の説明' }], qas: [] };
+  const qrInput = { provenance: 'repository-derived', items: [{ id: 'qr-1', title: 'quick-ref項目', body: '通常の内容' }, { id: 'qr-secret', title: '伏せる題名', body: '内容', encrypted: true }] };
+  const kdInput = { provenance: 'repository-derived', entries: [{ id: 'kd-1', term: '辞書項目', oneLine: '通常の説明' }], qas: [] };
   fs.writeFileSync(qrPath, JSON.stringify(qrInput));
   fs.writeFileSync(kdPath, JSON.stringify(kdInput));
+  fs.writeFileSync(outPath, JSON.stringify({ app: 'ai-hub-knowledge-index', version: 1, items: [{ id: 'keep', source: 'sample', title: '既存見本' }] }));
   const result = cp.spawnSync(process.execPath, [path.join(__dirname, 'import-knowledge.js'), '--qr', qrPath, '--kd', kdPath, '--out', outPath], { encoding: 'utf8' });
   assert.strictEqual(result.status, 0, result.stderr);
   assert.ok(result.stdout.includes('除外: 1 件'));
   assert.ok(!result.stdout.includes('伏せる題名'));
   const output = JSON.parse(fs.readFileSync(outPath, 'utf8'));
-  assert.deepStrictEqual(output.items.map((item) => item.source), ['quick-ref', 'knowledge-dictionary']);
-  assert.deepStrictEqual(output.items.map((item) => item.sourceId), ['qr-1', 'kd-1']);
+  assert.deepStrictEqual(output.items.map((item) => item.source), ['sample', 'repository-derived', 'repository-derived']);
+  assert.deepStrictEqual(output.items.map((item) => item.sourceId), [undefined, 'qr-1', 'kd-1']);
   assert.deepStrictEqual(JSON.parse(fs.readFileSync(qrPath, 'utf8')), qrInput);
   console.log('PASS CLI: 出所を保持し、マーク項目を除外して元ファイルを変更しない');
 } finally {
   fs.rmSync(tmp, { recursive: true, force: true });
 }
-console.log('ALL PASSED (3)');
+console.log('ALL PASSED (5)');

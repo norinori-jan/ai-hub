@@ -6,7 +6,7 @@
 node tools/import-knowledge.js --qr tools/import-input/quick-ref.json --kd tools/import-input/knowledge-dictionary.json
 ```
 
-`knowledge-index.json` を更新します。`source` は `quick-ref` / `knowledge-dictionary`、手作り見本は `sample` です。保護・機密・暗号化マーク、対象外タグ、秘密らしい内容は取り込まず、除外件数だけを表示します。元JSONは変更しません。
+`knowledge-index.json` に追加します。既存項目は保持し、同じIDの項目だけ更新します。`source` は実エクスポートなら `quick-ref` / `knowledge-dictionary`、この作業で作ったリポジトリ由来の説明データなら `repository-derived`、手作り見本なら `sample` です。保護・機密・暗号化マーク、対象外タグ、秘密らしい内容は取り込まず、除外件数だけを表示します。元JSONは変更しません。
 
 ## tools/eval-search.js — 10問検索テスト
 

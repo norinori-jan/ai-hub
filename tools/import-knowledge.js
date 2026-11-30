@@ -3,6 +3,7 @@
 'use strict';
 const fs = require('fs');
 const path = require('path');
+const os = require('os');
 const AI = require('../ai-core.js');
 
 const MARKERS = ['sensitive', 'protected', 'encrypted', 'confidential', 'encBody', 'encryptedBody', 'isSensitive', 'isProtected', 'isEncrypted'];
@@ -60,6 +61,10 @@ function toIndexItem(doc, source, sourceId) {
   };
 }
 
+function sourceName(data, source) {
+  return data.provenance === 'repository-derived' ? 'repository-derived' : source;
+}
+
 function importQuickRef(data) {
   if (!data || !Array.isArray(data.items)) throw new Error('quick-ref JSON は items 配列が必要です');
   let excluded = 0;
@@ -99,13 +104,15 @@ function importKnowledgeDictionary(data) {
 function convert(args) {
   const items = [], counts = { excluded: 0 };
   if (args.qr) {
-    const result = importQuickRef(readJson(args.qr));
-    result.items.forEach((doc) => items.push(toIndexItem(doc, 'quick-ref', doc.id.replace(/^qr:/, ''))));
+    const data = readJson(args.qr);
+    const result = importQuickRef(data);
+    result.items.forEach((doc) => items.push(toIndexItem(doc, sourceName(data, 'quick-ref'), doc.id.replace(/^qr:/, ''))));
     counts.excluded += result.excluded;
   }
   if (args.kd) {
-    const result = importKnowledgeDictionary(readJson(args.kd));
-    result.items.forEach((doc) => items.push(toIndexItem(doc, 'knowledge-dictionary', doc.rid)));
+    const data = readJson(args.kd);
+    const result = importKnowledgeDictionary(data);
+    result.items.forEach((doc) => items.push(toIndexItem(doc, sourceName(data, 'knowledge-dictionary'), doc.rid)));
     counts.excluded += result.excluded;
   }
   return {
@@ -114,17 +121,55 @@ function convert(args) {
   };
 }
 
+function mergeIndex(existing, incoming) {
+  const items = existing.items.slice();
+  const positions = new Map();
+  items.forEach((item, index) => {
+    if (item && item.id) positions.set(String(item.id), index);
+  });
+  incoming.items.forEach((item) => {
+    if (!item || !item.id) {
+      items.push(item);
+      return;
+    }
+    const id = String(item.id);
+    const index = positions.get(id);
+    if (index === undefined) {
+      positions.set(id, items.length);
+      items.push(item);
+    } else {
+      items[index] = item;
+    }
+  });
+  return Object.assign({}, existing, incoming, { items });
+}
+
+function serializeIndex(index) {
+  const eol = os.EOL;
+  const entries = Object.keys(index).map((key) => {
+    if (key !== 'items') return '  ' + JSON.stringify(key) + ': ' + JSON.stringify(index[key]);
+    const items = index.items.map((item) => '    ' + JSON.stringify(item));
+    return '  "items": [' + (items.length ? eol + items.join(',' + eol) + eol + '  ' : '') + ']';
+  });
+  return '{' + eol + entries.join(',' + eol) + eol + '}' + eol;
+}
+
 function main() {
   const args = parseArgs(process.argv);
   const result = convert(args);
+  if (fs.existsSync(args.out)) {
+    const existing = readJson(args.out);
+    if (!existing || !Array.isArray(existing.items)) throw new Error('既存の出力JSONに items 配列がありません');
+    result.index = mergeIndex(existing, result.index);
+  }
   fs.mkdirSync(path.dirname(path.resolve(args.out)), { recursive: true });
-  fs.writeFileSync(args.out, JSON.stringify(result.index, null, 2) + '\n', 'utf8');
+  fs.writeFileSync(args.out, serializeIndex(result.index), 'utf8');
   console.log('取り込み: ' + result.index.items.length + ' 件');
   console.log('除外: ' + result.excluded + ' 件');
   console.log('出力: ' + path.resolve(args.out));
 }
 
-module.exports = { convert, importKnowledgeDictionary, importQuickRef, marked, secretText };
+module.exports = { convert, importKnowledgeDictionary, importQuickRef, marked, mergeIndex, secretText, serializeIndex, sourceName };
 if (require.main === module) {
   try { main(); }
   catch (error) {
