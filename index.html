@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0f1117">
-<meta name="ah-rev" content="ah-r25">
+<meta name="ah-rev" content="ah-r26">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.webmanifest">
@@ -354,6 +354,7 @@ label{color:#40536d;font-size:14px}
         <label for="commuteRate">再生速度</label>
         <select id="commuteRate" style="width:auto"><option value="0.8">0.8倍</option><option value="1" selected>1.0倍</option><option value="1.15">1.15倍</option><option value="1.3">1.3倍</option></select>
         <a id="commuteDownload" hidden download>この講義を保存</a>
+        <button type="button" class="sm" id="commuteOfflineSave">📥 音声をオフライン保存</button>
       </div>
       <div class="dim" style="margin-top:8px">MP3を用意した講義は、このプレーヤーで再生・保存できます。iPhoneの画面ロック中や別アプリ使用中の再生は、実機で確認します。</div>
     </div>
@@ -2012,40 +2013,99 @@ window.__ah={get PACK(){return PACK},get PKD(){return PKD},get MINED(){return MI
  const status=document.getElementById('commuteAudioStatus');
  const title=document.getElementById('commuteAudioTitle');
  if(!audio||!select||!status)return;
- let lessons=[],current=0;
+ let lessons=[],current=0,loadToken=0,activeSources=[];
  const $=id=>document.getElementById(id);
+ function candidates(l){
+  const base='./audio/lectures/voicevox/'+encodeURIComponent(l.id);
+  return [base+'.wav',base+'.mp3',l.audioUrl||l.audio||''].filter(Boolean);
+ }
+ function setSource(src,l){
+  audio.pause();audio.removeAttribute('src');audio.load();
+  audio.src=new URL(src,document.baseURI).href;
+  $('commuteDownload').href=audio.src;
+  $('commuteDownload').download=l.id+(src.toLowerCase().endsWith('.mp3')?'.mp3':'.wav');
+  $('commuteDownload').hidden=false;
+  status.textContent=src.includes('/audio/lectures/voicevox/')?'VOICEVOX音声を読み込みました。再生・保存できます。':'登録済みの音声を読み込みました。';
+ }
  function load(i){
   if(!lessons.length)return;
   current=Math.max(0,Math.min(lessons.length-1,i));
-  const l=lessons[current];select.value=String(current);if(select.options.length)window.dispatchEvent(new CustomEvent('aihub-lecture-change',{detail:{index:current}}));title.textContent=l.id+'｜'+l.title;
-  const src=l.audioUrl||l.audio||'';
+  const l=lessons[current],token=++loadToken;
+  select.value=String(current);
+  window.dispatchEvent(new CustomEvent('aihub-lecture-change',{detail:{index:current}}));
+  title.textContent=l.id+'｜'+l.title;
   audio.pause();audio.removeAttribute('src');audio.load();
-  if(src){
-   audio.src=new URL(src,document.baseURI).href;
-   $('commuteDownload').href=audio.src;$('commuteDownload').hidden=false;
-   status.textContent='MP3音声あり。再生または保存できます。';
-  }else{
-   $('commuteDownload').hidden=true;
-   status.textContent='この講義のMP3はまだ登録されていません。講義本文の読み上げは下の従来プレーヤーで利用できます。';
-  }
-  if('mediaSession' in navigator){
+  $('commuteDownload').hidden=true;
+  const sources=candidates(l);
+  let attempt=0;
+  const tryNext=()=>{
+   if(token!==loadToken)return;
+   if(attempt>=sources.length){
+    status.textContent='この講義の音声ファイルはまだありません。下の本文読み上げを利用できます。';
+    return;
+   }
+   const src=sources[attempt++];
+   setSource(src,l);
+   audio.dataset.fallback='1';
+   audio.onerror=()=>{
+    if(token!==loadToken)return;
+    audio.onerror=null;
+    tryNext();
+   };
+  };
+  tryNext();
+  if('mediaSession' in navigator && 'MediaMetadata' in window){
    navigator.mediaSession.metadata=new MediaMetadata({title:l.title,artist:'AI-HUB 日本語IT実務講義',album:'通勤用音声講義'});
-   navigator.mediaSession.setActionHandler('play',()=>audio.play());
-   navigator.mediaSession.setActionHandler('pause',()=>audio.pause());
-   navigator.mediaSession.setActionHandler('previoustrack',()=>load(current-1));
-   navigator.mediaSession.setActionHandler('nexttrack',()=>load(current+1));
-   navigator.mediaSession.setActionHandler('stop',()=>{audio.pause();audio.currentTime=0});
+   try{
+    navigator.mediaSession.setActionHandler('play',()=>audio.play());
+    navigator.mediaSession.setActionHandler('pause',()=>audio.pause());
+    navigator.mediaSession.setActionHandler('previoustrack',()=>load(current-1));
+    navigator.mediaSession.setActionHandler('nexttrack',()=>load(current+1));
+    navigator.mediaSession.setActionHandler('stop',()=>{audio.pause();audio.currentTime=0});
+   }catch(_){}
   }
  }
- $('commutePlay').addEventListener('click',()=>{if(audio.src)audio.play().catch(e=>status.textContent='再生できません：'+e.message);else status.textContent='この講義のMP3音声はまだ用意されていません。'});
+ $('commutePlay').addEventListener('click',()=>{
+  if(!audio.src){status.textContent='この講義の音声ファイルはまだありません。本文読み上げを利用してください。';return}
+  audio.play().catch(e=>status.textContent='再生できません：'+e.message);
+ });
  $('commutePause').addEventListener('click',()=>audio.pause());
  $('commuteStop').addEventListener('click',()=>{audio.pause();audio.currentTime=0});
  $('commutePrev').addEventListener('click',()=>load(current-1));
  $('commuteNext').addEventListener('click',()=>load(current+1));
  $('commuteRate').addEventListener('change',e=>audio.playbackRate=Number(e.target.value));
+ $('commuteOfflineSave')?.addEventListener('click',async()=>{
+  const btn=$('commuteOfflineSave');
+  btn.disabled=true;
+  status.textContent='VOICEVOX音声を端末のオフライン領域へ保存しています…';
+  try{
+   if(!('serviceWorker' in navigator))throw new Error('このブラウザはオフライン保存に対応していません');
+   await navigator.serviceWorker.register('./sw.js');
+   const reg=await navigator.serviceWorker.ready;
+   const worker=reg.active||navigator.serviceWorker.controller;
+   if(!worker)throw new Error('保存機能が準備できていません。ページを再読み込みしてください');
+   const paths=lessons.flatMap(l=>[
+    './audio/lectures/voicevox/'+l.id+'.wav',
+    './audio/lectures/voicevox/'+l.id+'.mp3'
+   ]);
+   const channel=new MessageChannel();
+   const result=new Promise((resolve,reject)=>{
+    const timer=setTimeout(()=>reject(new Error('保存応答がありません')),60000);
+    channel.port1.onmessage=e=>{clearTimeout(timer);resolve(e.data||{})};
+   });
+   worker.postMessage({type:'AI_HUB_CACHE_AUDIO',paths},[channel.port2]);
+   const response=await result;
+   if(!response.ok)throw new Error(response.error||'保存に失敗しました');
+   status.textContent='オフライン保存完了：音声 '+response.saved+' 件を保存しました。'+(response.skipped?'（未生成・未登録 '+response.skipped+' 件）':'');
+  }catch(e){status.textContent='音声を保存できませんでした：'+e.message}
+  finally{btn.disabled=false}
+ });
  select.addEventListener('change',()=>load(Number(select.value)));
- audio.addEventListener('ended',()=>{if(current<lessons.length-1){load(current+1);if(audio.src)audio.play().catch(()=>{});}});
- fetch('./knowledge-packs/audio-lectures-ja.json').then(r=>r.json()).then(d=>{lessons=d.lessons||[];load(Number(select.value)||0)}).catch(()=>status.textContent='講義一覧を読み込めません。オンラインで開き直してください。');
+ audio.addEventListener('ended',()=>{if(current<lessons.length-1){load(current+1);if(audio.src)audio.play().catch(()=>{})}});
+ fetch('./knowledge-packs/audio-lectures-ja.json').then(r=>{if(!r.ok)throw new Error('講義一覧を取得できません');return r.json()}).then(d=>{
+  lessons=d.lessons||[];
+  load(Number(select.value)||0);
+ }).catch(e=>status.textContent='講義一覧を読み込めません：'+e.message);
 })();
 </script>
 </body>
