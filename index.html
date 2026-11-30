@@ -2017,7 +2017,7 @@ window.__ah={get PACK(){return PACK},get PKD(){return PKD},get MINED(){return MI
  const $=id=>document.getElementById(id);
  function candidates(l){
   const base='./audio/lectures/voicevox/'+encodeURIComponent(l.id);
-  return [base+'.wav',base+'.mp3',l.audioUrl||l.audio||''].filter(Boolean);
+  return [base+'.mp3',base+'.wav',l.audioUrl||l.audio||''].filter(Boolean);
  }
  function setSource(src,l){
   audio.pause();audio.removeAttribute('src');audio.load();
