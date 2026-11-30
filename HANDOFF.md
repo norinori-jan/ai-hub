@@ -10,6 +10,7 @@
 - `knowledge-index.json` に機密フラグのない共通項目を15件追加した。
 - `RESULTS.md` によくある質問10件の想定結果を記録した。
 - ai-hubの既存検索へ静的インデックスを合流させた。
+- オフラインService Workerに `knowledge-index.json` を含めた。
 
 ### 次にやること（最初の一手）
 
