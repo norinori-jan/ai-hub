@@ -275,7 +275,7 @@ label{color:#40536d;font-size:14px}
   </div>
   <div class="card">
     <textarea id="q" rows="2" placeholder="調べたいことを入れてください　例）CORSとは？"></textarea>
-    <div class="row"><button class="sm" id="micBtn" type="button">🎤 声で入力</button><span class="dim">入れると、辞書とメモから答えを探します（AIは使いません）</span></div>
+    <div class="row"><button class="sm" id="micBtn" type="button">🎤 声で入力</button><span class="dim">入れると、辞書・メモ・知識インデックスから答えを探します（AIは使いません）</span></div>
     <div class="dim" id="micMsg"></div>
   </div>
   <div id="lout"></div>
@@ -593,7 +593,7 @@ label{color:#40536d;font-size:14px}
   }
 
   // ---------- 辞書パック（週末エージェントが作る辞書）→ 文書 ----------
-  function srcLabel(src) { return src === 'kd' ? '辞書' : src === 'qr' ? 'メモ' : src === 'ah' ? '育てた答え' : src === 'pk' ? '辞書パック' : src; }
+  function srcLabel(src) { return src === 'kd' ? '辞書' : src === 'qr' ? 'メモ' : src === 'ah' ? '育てた答え' : src === 'pk' ? '辞書パック' : src === 'idx' ? '知識インデックス' : src; }
   function packText(e) {
     var L = [];
     if (e.summary) L.push(e.summary);
@@ -1065,9 +1065,20 @@ function idbOpen(){return new Promise((res,rej)=>{try{const r=indexedDB.open('ai
 async function idbGet(k){try{const d=await idbOpen();return await new Promise(res=>{const q=d.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>res(null)})}catch(_){return null}}
 async function idbSet(k,v){try{const d=await idbOpen();await new Promise(res=>{const t=d.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=()=>res();t.onerror=()=>res()})}catch(_){}}
 // ---- 知識の読み込み
-let FEED={docs:[],stat:{kd:0,qr:0},err:{}},loaded=false,loading=false,PACK=null,PKD=[],MINED=[];
+let FEED={docs:[],stat:{kd:0,qr:0},err:{}},loaded=false,loading=false,PACK=null,PKD=[],MINED=[],STATIC=[];
 const setPack=p=>{PACK=p&&Array.isArray(p.entries)?p:null;PKD=PACK?A.fromPack(PACK):[]};
-const allDocs=()=>FEED.docs.concat(memDocs(),PKD);
+async function loadStaticIndex(){
+  const r=await fetch('./knowledge-index.json',{cache:'no-cache'});
+  if(!r.ok)throw new Error('HTTP '+r.status);
+  const p=await r.json();
+  if(!p||!Array.isArray(p.items))throw new Error('knowledge-index.json の形式が違います');
+  STATIC=p.items.filter(x=>x&&x.id&&!x.confidential&&x.title&&x.body).map(x=>{
+    const body=String(x.body),updatedAt=x.updatedAt?(Number(x.updatedAt)||Date.parse(x.updatedAt)||0):0;
+    return{id:'idx:'+String(x.id),src:'idx',title:String(x.title),text:body,full:body,
+      tags:Array.isArray(x.tags)?x.tags.map(String):[],kind:'index',updatedAt,link:[]};
+  });
+}
+const allDocs=()=>STATIC.concat(FEED.docs,memDocs(),PKD);
 async function loadFeed(){
   if(loading)return;loading=true;$('hb').textContent='読み込み中…';$('hb').className='badge';
   try{
@@ -1094,7 +1105,7 @@ function qx(q){const ex=[];ALIAS.forEach(a=>{if(a[0].test(q))ex.push(a[1])});ret
 function hitCard(d){return '<div class="card hit"><b>'+esc(A.redactTitle(d.title))+'</b> <span class="tag '+d.src+'">'+A.srcLabel(d.src)+'</span><span class="tg dim">'+esc(d.tags.slice(0,4).join(' · '))+'</span><div class="dim">'+esc(snip(d))+'</div><div class="row"><button class="sm pri" data-open="'+esc(d.id)+'">全文を見る</button><button class="sm" data-copyfull="'+esc(d.id)+'">全文コピー</button></div><pre class="code" hidden></pre></div>'}
 function answerCard(qa){
   const d=qa.top,sure=qa.state==='sure';
-  return '<div class="card hit ans-card"><div class="dim">'+(sure?'答え（辞書・メモから）':'いちばん近い項目です（確信は高くありません。下の候補も見てください）')+'</div><h2>'+esc(A.redactTitle(d.title))+' <span class="tag '+d.src+'">'+A.srcLabel(d.src)+'</span></h2><div class="ans">'+esc(qa.snippet||snip(d))+'</div><div class="row"><button class="sm pri" data-open="'+esc(d.id)+'">全文を見る</button><button class="sm" data-copyfull="'+esc(d.id)+'">全文コピー</button><button class="sm" data-askai="1">🤖 AIにも聞く</button></div><pre class="code" hidden></pre></div>'}
+  return '<div class="card hit ans-card"><div class="dim">'+(sure?'答え（辞書・メモ・知識インデックスから）':'いちばん近い項目です（確信は高くありません。下の候補も見てください）')+'</div><h2>'+esc(A.redactTitle(d.title))+' <span class="tag '+d.src+'">'+A.srcLabel(d.src)+'</span></h2><div class="ans">'+esc(qa.snippet||snip(d))+'</div><div class="row"><button class="sm pri" data-open="'+esc(d.id)+'">全文を見る</button><button class="sm" data-copyfull="'+esc(d.id)+'">全文コピー</button><button class="sm" data-askai="1">🤖 AIにも聞く</button></div><pre class="code" hidden></pre></div>'}
 function paintHits0(){
   const q=$('q').value.trim(),all=allDocs();
   if(!all.length){$('hits').innerHTML='';return}
@@ -1102,7 +1113,7 @@ function paintHits0(){
   const qa=A.quickAnswer(all,qx(q),boost());
   if(qa.state==='none'){
     const n=A.redactTitle(q).toLowerCase(),L=all.filter(d=>d.title.toLowerCase().indexOf(n)>=0).slice(0,8);
-    $('hits').innerHTML=L.length?'<div class="dim" style="margin:6px 2px">題に「'+esc(q)+'」を含む項目 '+L.length+'件</div>'+L.map(hitCard).join(''):'<div class="card"><b>辞書・メモに、合う材料がありません。</b><div class="dim" style="margin-top:6px">AIに聞いても、根拠になる材料はありません。辞書やメモに足すと、次から答えられます。</div></div>';return}
+    $('hits').innerHTML=L.length?'<div class="dim" style="margin:6px 2px">題に「'+esc(q)+'」を含む項目 '+L.length+'件</div>'+L.map(hitCard).join(''):'<div class="card"><b>知識資料に、合う材料がありません。</b><div class="dim" style="margin-top:6px">AIに聞いても、根拠になる材料はありません。辞書やメモに足すと、次から答えられます。</div></div>';return}
   const seen={};seen[qa.top.id]=1;const rest=qa.more.filter(d=>!seen[d.id]).slice(0,5);
   $('hits').innerHTML=answerCard(qa)+(rest.length?'<div class="dim" style="margin:6px 2px">ほかの候補</div>'+rest.map(hitCard).join(''):'')}
 
@@ -1431,7 +1442,7 @@ function renderAns(){
   const o=$('out');if(!LAST){o.innerHTML='';return}
   const L=LAST;
   if(L.error){o.innerHTML='<div class="card err">'+esc(L.error)+'</div>';return}
-  if(L.none){o.innerHTML='<div class="card warn"><b>辞書とメモには、この話の材料がありません。</b><div class="dim" style="margin:6px 0">AIは呼んでいません（トークンは使っていません）。辞書に足す候補として「育てる」に残しました。</div><button id="genBtn" class="sm">AIの一般知識で聞く（材料なし）</button></div>';return}
+  if(L.none){o.innerHTML='<div class="card warn"><b>知識資料には、この話の材料がありません。</b><div class="dim" style="margin:6px 0">AIは呼んでいません（トークンは使っていません）。辞書に足す候補として「育てる」に残しました。</div><button id="genBtn" class="sm">AIの一般知識で聞く（材料なし）</button></div>';return}
   let h='<div class="card"><h2>'+(L.isCode?'💻 コード':'答え'+(L.general?'（一般知識・辞書の根拠なし）':''))+'</h2>'+(L.isCode?codeHTML(L):'<div class="ans">'+citeHTML(L.answer||'（空の返事でした）')+'</div>');
   if(L.removed)h+='<div class="dim">秘密らしい行を '+L.removed+' 行、送る前に伏せました</div>';
   (L.actions||[]).forEach((a,i)=>{h+='<div class="act"><b>'+actLabel(a)+'</b>'+(a.op==='table'?'<div class="dim">'+esc(a.title)+'：'+esc((a.rows[0]||[]).join(' / '))+'</div>':a.op==='flow'?'<div class="dim ans">'+esc(a.text)+'</div>':'')+'<div class="row"><button class="pri sm" data-act="'+i+'">table-pad で開く</button><button class="sm" data-copy="'+i+'">コピー</button></div></div>'});
@@ -1581,7 +1592,7 @@ $('pasteMake').addEventListener('click',()=>{
   if(!allDocs().length){const qt0=nmMask(q+fmtHint($('fmt').value));copyText(qt0);$('pasteInfo').textContent='辞書が読み込めていないため、質問文だけをコピーしました（'+qt0.length+'字）。そのまま普段のAIに貼って送れます。';return}
   const fmt=$('fmt').value,code=fmt==='code'||$('codeMode').checked;
   const m=A.makePaste(allDocs(),qx(q)+fmtHint(fmt),{code,rules:RULES,boost:boost()});
-  if(m.none){const qt=nmMask(q+fmtHint(fmt));copyText(qt);$('pasteInfo').textContent='辞書には、この話の材料がありません。質問文だけをコピーしました（'+qt.length+'字'+(nmSecrets().length?'・仮名化 '+nmSecrets().length+'語':'')+'）。そのまま普段のAIに貼って送ってください。';return}
+  if(m.none){const qt=nmMask(q+fmtHint(fmt));copyText(qt);$('pasteInfo').textContent='知識資料には、この話の材料がありません。質問文だけをコピーしました（'+qt.length+'字'+(nmSecrets().length?'・仮名化 '+nmSecrets().length+'語':'')+'）。そのまま普段のAIに貼って送ってください。';return}
   PHITS=m.hits;const mt=nmMask(m.text);copyText(mt);
   $('pasteInfo').textContent='コピーしました（'+mt.length+'字'+(nmSecrets().length?'・仮名化 '+nmSecrets().length+'語':'')+'・材料 '+m.hits.length+'件'+(m.removed?'・秘密らしい行 '+m.removed+' 行を伏せました':'')+'）。普段のAIに貼って送り、返事をコピーしてください。'});
 $('pasteTake').addEventListener('click',()=>{
@@ -1602,7 +1613,7 @@ function localMake(){
   if(!q){toast('話すか、入力してください');return}
   if(!allDocs().length){o.innerHTML='<div class="card err">辞書がまだ読み込めていません。📚 で読み込み直してください。</div>';return}
   LH=curHits();
-  if(!LH.length){o.innerHTML='<div class="card warn"><b>辞書には、この話の材料がありません。</b><div class="dim">AIは呼んでいません。「🤖 AIにも聞く」を押すと、一般知識で答えます。</div></div>';return}
+  if(!LH.length){o.innerHTML='<div class="card warn"><b>知識資料には、この話の材料がありません。</b><div class="dim">AIは呼んでいません。「🤖 AIにも聞く」を押すと、一般知識で答えます。</div></div>';return}
   let k=$('fmt').value;
   if(k==='auto')k=/表|一覧|比較|まとめ/.test(q)?'table':/流れ|フロー|手順|つながり/.test(q)?'flow':/コード|書き方|形|例|サンプル/.test(q)?'code':'text';
   let h='<div class="card"><h2>⚡ 辞書だけで作りました（AIなし・トークン0）</h2>';
@@ -1611,7 +1622,7 @@ function localMake(){
   else if(k==='code'){const S=A.localSnippets(LH);h+=S.length?S.map((x,i)=>'<div class="dim" style="margin-top:8px"><b>'+esc(x.title)+'</b></div>'+(x.form?'<div class="dim">形</div><pre class="code">'+esc(x.form)+'</pre>':'')+(x.example?'<div class="dim">例</div><pre class="code">'+esc(x.example)+'</pre>':'')+(x.mistakes?'<div class="dim">よくある間違い</div><div class="ans">'+esc(x.mistakes)+'</div>':'')+'<div class="row"><button class="sm" data-lcopy="'+i+'">例をコピー</button></div>').join(''):'<div class="dim">形・例を持つ項目が見つかりませんでした（下の候補を開いてください）</div>';LACT={op:'snip',s:S}}
   else{h+=LH.slice(0,3).map(d=>'<div class="src"><b>'+esc(A.redactTitle(d.title))+'</b> <span class="tag '+d.src+'">'+A.srcLabel(d.src)+'</span><pre class="code">'+esc(A.fullText(d).slice(0,1200))+'</pre></div>').join('')}
   if(LACT&&(LACT.op==='table'||LACT.op==='flow'))h+='<div class="row"><button class="pri sm" id="lOpen">table-pad で開く</button><button class="sm" id="lCopy">コピー</button></div>';
-  h+='<div class="dim" style="margin-top:6px">根拠：下の「辞書・メモから」の候補です。足りなければ「🤖 AIにも聞く」を押してください。</div></div>';
+  h+='<div class="dim" style="margin-top:6px">根拠：下の検索候補です。足りなければ「🤖 AIにも聞く」を押してください。</div></div>';
   o.innerHTML=h}
 $('localBtn').addEventListener('click',localMake);
 $('lout').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
@@ -1886,7 +1897,7 @@ document.addEventListener('click',e=>{
 });
 
 paintUsage();paintHead();paintKnow();paintGrow();prLoad();
-(async()=>{const pk=await idbGet('pack');if(pk)setPack(pk);paintPack();paintHead();paintHits();const c=await idbGet('feed');if(c&&Array.isArray(c.docs)&&c.docs.length){FEED={docs:c.docs,stat:c.stat||{kd:0,qr:0},err:{}};loaded=true;paintHead();paintKnow();paintGrow();paintHits()}
+(async()=>{const pk=await idbGet('pack');if(pk)setPack(pk);try{await loadStaticIndex()}catch(e){console.warn('knowledge-index.json を検索に追加できませんでした',e)}paintPack();paintHead();paintKnow();paintHits();const c=await idbGet('feed');if(c&&Array.isArray(c.docs)&&c.docs.length){FEED={docs:c.docs,stat:c.stat||{kd:0,qr:0},err:{}};loaded=true;paintHead();paintKnow();paintGrow();paintHits()}
   if(A.config().endpoint&&A.config().token)loadFeed();else if(!(c&&c.docs&&c.docs.length)){$('hb').textContent='未接続';$('hb').className='badge ng';LAST=Object.assign({},{error:'まず ⚙️ で接続を入れてください。iPhoneのホーム画面アプリは、辞書・メモとは設定が別なので、この画面に1回だけ入れます。'});renderAns()}
 })();
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').then(()=>ahOfflineStatus()).catch(()=>{});

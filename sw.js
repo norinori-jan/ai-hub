@@ -1,11 +1,12 @@
 /* AI-HUB offline-first service worker */
-const CACHE_NAME = 'ai-hub-offline-v6';
+const CACHE_NAME = 'ai-hub-offline-v7';
 const APP_FILES = [
   './',
   './index.html',
   './manifest.webmanifest',
   './icon-192.png',
   './icon-512.png',
+  './knowledge-index.json',
   './knowledge-packs/it-operations.json',
   './knowledge-packs/master-practice-questions.json',
   './knowledge-packs/audio-lectures-ja.json',

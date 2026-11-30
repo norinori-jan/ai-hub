@@ -101,7 +101,7 @@
   }
 
   // ---------- 辞書パック（週末エージェントが作る辞書）→ 文書 ----------
-  function srcLabel(src) { return src === 'kd' ? '辞書' : src === 'qr' ? 'メモ' : src === 'ah' ? '育てた答え' : src === 'pk' ? '辞書パック' : src; }
+  function srcLabel(src) { return src === 'kd' ? '辞書' : src === 'qr' ? 'メモ' : src === 'ah' ? '育てた答え' : src === 'pk' ? '辞書パック' : src === 'idx' ? '知識インデックス' : src; }
   function packText(e) {
     var L = [];
     if (e.summary) L.push(e.summary);
