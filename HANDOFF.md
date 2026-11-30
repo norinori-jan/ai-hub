@@ -30,3 +30,19 @@ node tools/import-knowledge.js --qr tools/import-input/quick-ref.json --kd tools
 
 - 実ユーザーのエクスポートJSONは未提供。今回の入力はリポジトリ資料から作った説明データのみであり、実データの内容・除外件数は未検証。
 - ローカルHTTPのブラウザーでページ表示とDNS検索を確認した。Service Workerのオフライン動作は未確認。10問の検索採点はNode.jsからページ内と同一の関数で確認済み。
+
+## 次回用の引継ぎプロンプト
+
+以下を次のチャットに貼り付ける。
+
+```text
+ai-hub の作業を引き継いでください。最初に HANDOFF.md、INVENTORY.md、SCHEMA.md、RESULTS.md を読み、git status と直近のコミットを確認してください。
+
+現在の状態:
+- main は GitHub に push 済み。直近コミットは 01b2a9c。
+- knowledge-index.json は21件（手作り見本15件、リポジトリ資料由来6件）。tools/import-input/ のJSONは説明用に作ったリポジトリ由来データで、実ユーザーのエクスポートではありません。フォルダーは .gitignore 対象です。
+- tools/import-knowledge.js は既存項目を保持して同じIDだけ更新し、保護・機密・暗号化マークや秘密らしい内容を除外します。
+- node tools/test-import-knowledge.js は5項目成功、node tools/eval-search.js は10問すべて期待項目が1位です。ローカルブラウザーではDNS検索を確認済みですが、Service Workerのオフライン動作は未確認です。
+
+まずブラウザーで検索画面とオフライン動作を確認してください。実エクスポートが提供されていない場合、個人データを推測して作らず、実データ未確認と明記してください。実エクスポートが提供された場合だけ、tools/import-input/ に置いて取り込み、機密除外・既存データ保持・検索テストを確認してください。変更後はHANDOFF.mdとRESULTS.mdを更新し、頼まれた場合にコミットとpushをしてください。
+```
