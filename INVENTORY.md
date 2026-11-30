@@ -38,6 +38,8 @@
 - knowledge-dictionary は項目 `entries` と原資料 `qas` の分離。
 - quick-ref はメモ `items` を中心とし、AI Q&Aは `items[].qa` に入る。
 - 検索と除外の共通ルールはあるが、実データの統合はエクスポート・同期経由が必要。
+- エクスポートJSONからの静的インデックス生成は `tools/import-knowledge.js`。個人用入力は `tools/import-input/` に置き、Git管理対象外にする。
+- 静的インデックスの `source` は見本なら `sample`、取り込んだ実データなら `quick-ref` または `knowledge-dictionary`。
 
 ## 機密として除外する対象
 

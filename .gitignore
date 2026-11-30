@@ -1,0 +1,2 @@
+# Exported personal data stays local; never commit import input.
+tools/import-input/

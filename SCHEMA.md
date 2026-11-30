@@ -21,7 +21,7 @@
 | 項目 | 型 | 意味 |
 |---|---|---|
 | `id` | string | リポジトリ名と元IDを結合した一意値 |
-| `source` | string | `ai-hub` / `knowledge-dictionary` / `quick-ref` |
+| `source` | string | `sample`（手作り見本） / `knowledge-dictionary` / `quick-ref` |
 | `title` | string | 検索と表示に使う見出し |
 | `body` | string | 検索対象の本文。秘密行と保護本文を除く |
 | `tags` | string[] | 分類用タグ |
@@ -37,6 +37,8 @@
 - トークン、パスワード、鍵、認証ヘッダー、秘密らしい長い文字列を含む行は対象外。
 - 暗号化ファイルは解読せず対象外。
 - 知識辞書の項目は、保護フラグが無くても各項目本文を秘密候補検査する。
+- `knowledge-index.json` の現在の15項目は手作り見本なので `source: "sample"`。JSONエクスポートから取り込んだ項目は `source: "quick-ref"` または `source: "knowledge-dictionary"` とし、`sourceId` に元IDを記録する。
+- 取り込みは `tools/import-knowledge.js` を使う。入力JSONは `tools/import-input/` に置き、このフォルダーは `.gitignore` 対象。
 
 ## 見本
 

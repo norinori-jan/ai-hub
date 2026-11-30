@@ -1,3 +1,27 @@
+# tools/import-knowledge.js — JSONエクスポートを検索インデックスへ取り込む
+
+入力は quick-ref と knowledge-dictionary のエクスポートJSONです。個人データは `tools/import-input/` に置いてください。このフォルダーは `.gitignore` で除外されます。
+
+```powershell
+node tools/import-knowledge.js --qr tools/import-input/quick-ref.json --kd tools/import-input/knowledge-dictionary.json
+```
+
+`knowledge-index.json` を更新します。`source` は `quick-ref` / `knowledge-dictionary`、手作り見本は `sample` です。保護・機密・暗号化マーク、対象外タグ、秘密らしい内容は取り込まず、除外件数だけを表示します。元JSONは変更しません。
+
+## tools/eval-search.js — 10問検索テスト
+
+```powershell
+node tools/eval-search.js
+```
+
+アプリと同じ `ai-core.js` の検索採点を使い、各質問の上位3件と期待項目の順位（1位 / 3位以内 / 圏外）を表示します。
+
+## tools/test-import-knowledge.js — 取り込みテスト
+
+```powershell
+node tools/test-import-knowledge.js
+```
+
 # tools/ai-eval.js — 辞書とメモが「引けるか」を測る
 
 AIも通信も使いません。読み取りだけで、結果は `--out`（既定 `./ai-eval-out`）にだけ書きます。
