@@ -1,16 +1,27 @@
-# AI-HUB VOICEVOX lecture audio generator
-# Requires: Windows PowerShell 5.1+ and the official VOICEVOX app/engine running locally.
+# AI-HUB VOICEVOX MP3 lecture audio generator
+# Requires: Windows PowerShell 5.1+, VOICEVOX app/engine, and ffmpeg on PATH.
+# Only MP3 files are kept in the output directory. WAV is temporary.
 [CmdletBinding()]
 param(
   [string]$LessonsJson = (Join-Path $PSScriptRoot "..\knowledge-packs\audio-lectures-ja.json"),
   [string]$OutputDirectory = (Join-Path $PSScriptRoot "..\audio\lectures\voicevox"),
   [string]$ApiBase = "http://127.0.0.1:50021",
   [string]$LessonId = "",
-  [int]$SpeakerId = -1
+  [int]$SpeakerId = -1,
+  [int]$BitrateKbps = 96
 )
 
 $ErrorActionPreference = "Stop"
 $ApiBase = $ApiBase.TrimEnd("/")
+if ($BitrateKbps -notin @(64, 96, 128, 160, 192, 256, 320)) {
+  throw "BitrateKbpsは64, 96, 128, 160, 192, 256, 320のいずれかを指定してください。"
+}
+
+# MP3 is mandatory: check ffmpeg before requesting any audio from VOICEVOX.
+$ffmpeg = Get-Command ffmpeg -ErrorAction SilentlyContinue
+if (-not $ffmpeg) {
+  throw "MP3生成に必要なffmpegが見つかりません。PowerShellで「winget install --id Gyan.FFmpeg.Shared -e」を実行し、PowerShellを開き直して「ffmpeg -version」を確認してください。MP3を作らずに続行することはできません。"
+}
 try {
   Invoke-RestMethod -Uri "$ApiBase/version" -TimeoutSec 3 | Out-Null
 } catch {
@@ -32,35 +43,38 @@ if ($SpeakerId -lt 0) {
   $SpeakerId = [int]$firstStyle.id
   Write-Host "既定の話者スタイルID: $SpeakerId"
 }
-New-Item -ItemType Directory -Force -Path $OutputDirectory | Out-Null
-$ffmpeg = Get-Command ffmpeg -ErrorAction SilentlyContinue
-if (-not $ffmpeg) {
-  throw "MP3生成に必要なffmpegが見つかりません。先に「winget install --id Gyan.FFmpeg.Shared -e」を実行し、PowerShellを開き直して「ffmpeg -version」を確認してください。WAVだけの生成には切り替えず、MP3を必ず作成する設定です。"
-}
 
-foreach ($lesson in $lessons) {
-  if ([string]::IsNullOrWhiteSpace([string]$lesson.script)) {
-    Write-Warning "$($lesson.id): scriptが空のためスキップします。"
-    continue
+New-Item -ItemType Directory -Force -Path $OutputDirectory | Out-Null
+$tempDirectory = Join-Path ([System.IO.Path]::GetTempPath()) ("ai-hub-voicevox-" + [guid]::NewGuid().ToString("N"))
+New-Item -ItemType Directory -Force -Path $tempDirectory | Out-Null
+$successCount = 0
+try {
+  foreach ($lesson in $lessons) {
+    if ([string]::IsNullOrWhiteSpace([string]$lesson.script)) {
+      Write-Warning "$($lesson.id): scriptが空のためスキップします。"
+      continue
+    }
+    $id = [string]$lesson.id
+    $tempWav = Join-Path $tempDirectory ($id + ".wav")
+    $mp3Path = Join-Path $OutputDirectory ($id + ".mp3")
+    $encodedText = [Uri]::EscapeDataString([string]$lesson.script)
+    $queryUri = "$ApiBase/audio_query?text=$encodedText&speaker=$SpeakerId"
+    Write-Host "MP3作成中: $id - $($lesson.title)"
+    $query = Invoke-RestMethod -Method Post -Uri $queryUri -TimeoutSec 60
+    $queryJson = $query | ConvertTo-Json -Depth 30
+    Invoke-WebRequest -UseBasicParsing -Method Post -Uri "$ApiBase/synthesis?speaker=$SpeakerId" -ContentType "application/json" -Body ([Text.Encoding]::UTF8.GetBytes($queryJson)) -OutFile $tempWav -TimeoutSec 300
+    if (-not (Test-Path -LiteralPath $tempWav) -or (Get-Item -LiteralPath $tempWav).Length -lt 1000) {
+      throw "$id の音声生成に失敗しました。VOICEVOXの状態を確認してください。"
+    }
+    & $ffmpeg.Source -y -i $tempWav -vn -codec:a libmp3lame -b:a "$($BitrateKbps)k" -ar 44100 $mp3Path
+    if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath $mp3Path) -or (Get-Item -LiteralPath $mp3Path).Length -lt 1000) {
+      throw "$id のMP3作成に失敗しました。ffmpegの状態と空き容量を確認してください。"
+    }
+    Write-Host ("MP3保存: {0} ({1:N1} MB)" -f $mp3Path, ((Get-Item $mp3Path).Length / 1MB))
+    $successCount++
   }
-  $id = [string]$lesson.id
-  $wavPath = Join-Path $OutputDirectory ($id + ".wav")
-  $mp3Path = Join-Path $OutputDirectory ($id + ".mp3")
-  $encodedText = [Uri]::EscapeDataString([string]$lesson.script)
-  $queryUri = "$ApiBase/audio_query?text=$encodedText&speaker=$SpeakerId"
-  Write-Host "音声生成中: $id - $($lesson.title)"
-  $query = Invoke-RestMethod -Method Post -Uri $queryUri -TimeoutSec 60
-  $queryJson = $query | ConvertTo-Json -Depth 30
-  Invoke-WebRequest -UseBasicParsing -Method Post -Uri "$ApiBase/synthesis?speaker=$SpeakerId" -ContentType "application/json" -Body ([Text.Encoding]::UTF8.GetBytes($queryJson)) -OutFile $wavPath -TimeoutSec 180
-  if (-not (Test-Path -LiteralPath $wavPath) -or (Get-Item -LiteralPath $wavPath).Length -lt 1000) {
-    throw "$id のWAV生成に失敗した可能性があります。ファイルを確認してください。"
-  }
-  Write-Host ("保存: {0} ({1:N1} MB)" -f $wavPath, ((Get-Item $wavPath).Length / 1MB))
-  # MP3 is mandatory for every generated lecture; WAV is retained as the source.
-  & $ffmpeg.Source -y -i $wavPath -codec:a libmp3lame -b:a 96k $mp3Path
-  if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath $mp3Path) -or (Get-Item -LiteralPath $mp3Path).Length -lt 1000) {
-    throw "$id のMP3変換に失敗しました。ffmpegの状態とWAVファイルを確認してください。"
-  }
-  Write-Host ("MP3保存: {0} ({1:N1} MB)" -f $mp3Path, ((Get-Item $mp3Path).Length / 1MB))
+} finally {
+  if (Test-Path -LiteralPath $tempDirectory) { Remove-Item -LiteralPath $tempDirectory -Recurse -Force }
 }
-Write-Host "完了。生成ファイルは $OutputDirectory にあります。"
+if ($successCount -eq 0) { throw "MP3を1件も作成できませんでした。" }
+Write-Host "完了。MP3を$successCount件作成しました。保存先: $OutputDirectory"
