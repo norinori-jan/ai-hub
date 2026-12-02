@@ -120,3 +120,9 @@ AI-HUBはPWAとしてホーム画面／デスクトップに追加でき、教�
 - [Windows向けVOICEVOX音声制作ガイド](docs/VOICEVOX-WINDOWS-GUIDE.md)：無料のローカル音声合成で、今後の講義音声をMP3形式で作成する手順。WAVは一時ファイルとして処理後に削除します。
 - [音声生成スクリプト](scripts/voicevox-generate.ps1)：新規講義音声はMP3を標準成果物として作成します。ffmpegがない場合は生成前に停止し、WAVだけを残しません。
 - [音声公開スクリプト](scripts/publish-voicevox-audio.ps1)：生成済みMP3だけを確認付きでGit commit・pushします。WAVは公開しません。
+
+
+## 音声講義の拡張
+
+- 音声講義をL01〜L40の40本に拡張しました。L33〜L40ではDocker、Kubernetes、クラウド、IAM、Git、CI/CD、監視設計、クラウド障害の総合演習を扱います。
+- 新しく作る講義音声はMP3形式を標準とします。制作方法は [VOICEVOX Windowsガイド](docs/VOICEVOX-WINDOWS-GUIDE.md) を参照してください。
