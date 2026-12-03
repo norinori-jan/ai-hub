@@ -343,6 +343,7 @@ label{color:#40536d;font-size:14px}
       <div id="commuteAudioTitle" style="font-weight:700">講義を選択してください</div>
       <div id="commuteAudioStatus" class="dim" role="status" aria-live="polite">MP3音声の準備状態を確認しています。</div>
       <audio id="commuteAudio" preload="metadata" playsinline style="width:100%;margin:10px 0"></audio>
+      <div id="voiceCredit" class="dim" style="font-size:.85em;margin:-4px 0 10px"></div>
       <div class="row" style="gap:8px;flex-wrap:wrap">
         <button type="button" class="pri" id="commutePlay">▶ 再生</button>
         <button type="button" id="commutePause">⏸ 一時停止</button>
@@ -2013,6 +2014,9 @@ window.__ah={get PACK(){return PACK},get PKD(){return PKD},get MINED(){return MI
  const status=document.getElementById('commuteAudioStatus');
  const title=document.getElementById('commuteAudioTitle');
  if(!audio||!select||!status)return;
+ const VOICE_CREDIT='音声：VOICEVOX:四国めたん';
+ const voiceCreditEl=document.getElementById('voiceCredit');
+ if(voiceCreditEl)voiceCreditEl.textContent=VOICE_CREDIT;
  let lessons=[],current=0,loadToken=0,activeSources=[];
  const $=id=>document.getElementById(id);
  function candidates(l){
