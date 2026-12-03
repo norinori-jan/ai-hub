@@ -1,4 +1,4 @@
-[CmdletBinding()]
+﻿[CmdletBinding()]
 param(
   [string]$InputJson = (Join-Path $PSScriptRoot "..\knowledge-packs\audio-lectures-ja.json"),
   [string]$OutputDir = (Join-Path $PSScriptRoot "..\audio\voicevox"),

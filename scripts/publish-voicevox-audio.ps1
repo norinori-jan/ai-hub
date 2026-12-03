@@ -1,4 +1,4 @@
-# Publish a generated VOICEVOX MP3 to the AI-HUB Git repository.
+﻿# Publish a generated VOICEVOX MP3 to the AI-HUB Git repository.
 [CmdletBinding()]
 param(
   [Parameter(Mandatory=$true)]

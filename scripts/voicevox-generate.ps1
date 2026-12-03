@@ -1,4 +1,4 @@
-# AI-HUB VOICEVOX MP3 lecture audio generator
+﻿# AI-HUB VOICEVOX MP3 lecture audio generator
 # Requires: Windows PowerShell 5.1+, VOICEVOX app/engine, and ffmpeg on PATH.
 # Only MP3 files are kept in the output directory. WAV is temporary.
 [CmdletBinding()]
