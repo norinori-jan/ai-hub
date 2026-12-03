@@ -57,16 +57,39 @@ try {
     $id = [string]$lesson.id
     $tempWav = Join-Path $tempDirectory ($id + ".wav")
     $mp3Path = Join-Path $OutputDirectory ($id + ".mp3")
-    $encodedText = [Uri]::EscapeDataString([string]$lesson.script)
-    $queryUri = "$ApiBase/audio_query?text=$encodedText&speaker=$SpeakerId"
     Write-Host "MP3作成中: $id - $($lesson.title)"
-    $query = Invoke-RestMethod -Method Post -Uri $queryUri -TimeoutSec 60
-    $queryJson = $query | ConvertTo-Json -Depth 30
-    Invoke-WebRequest -UseBasicParsing -Method Post -Uri "$ApiBase/synthesis?speaker=$SpeakerId" -ContentType "application/json" -Body ([Text.Encoding]::UTF8.GetBytes($queryJson)) -OutFile $tempWav -TimeoutSec 300
+    # Split the script into short chunks (VOICEVOX can return HTTP 500 for long single requests), then join the WAV parts.
+    $pieces = @(([string]$lesson.script -split "(?<=。)|\r?\n") | Where-Object { $_.Trim() })
+    $chunks = New-Object System.Collections.Generic.List[string]
+    $buf = ''
+    foreach ($piece in $pieces) {
+      if ($buf.Length -gt 0 -and ($buf.Length + $piece.Length) -gt 120) { $chunks.Add($buf); $buf = '' }
+      $buf += $piece
+    }
+    if ($buf.Length -gt 0) { $chunks.Add($buf) }
+    $partFiles = @()
+    $partNo = 0
+    foreach ($chunk in $chunks) {
+      $partNo++
+      $partWav = Join-Path $tempDirectory ("{0}_{1:D3}.wav" -f $id, $partNo)
+      $encodedText = [Uri]::EscapeDataString($chunk)
+      $queryUri = "$ApiBase/audio_query?text=$encodedText&speaker=$SpeakerId"
+      $query = Invoke-RestMethod -Method Post -Uri $queryUri -TimeoutSec 60
+      $queryJson = $query | ConvertTo-Json -Depth 30
+      Invoke-WebRequest -UseBasicParsing -Method Post -Uri "$ApiBase/synthesis?speaker=$SpeakerId" -ContentType "application/json" -Body ([Text.Encoding]::UTF8.GetBytes($queryJson)) -OutFile $partWav -TimeoutSec 300
+      if (-not (Test-Path -LiteralPath $partWav) -or (Get-Item -LiteralPath $partWav).Length -lt 100) {
+        throw "$id part $partNo failed."
+      }
+      $partFiles += $partWav
+    }
+    $listPath = Join-Path $tempDirectory ($id + "_list.txt")
+    $listLines = @($partFiles | ForEach-Object { "file '" + ($_ -replace '\\', '/') + "'" })
+    [IO.File]::WriteAllLines($listPath, $listLines, (New-Object Text.UTF8Encoding($false)))
+    & $ffmpeg.Source -y -loglevel error -f concat -safe 0 -i $listPath -c copy $tempWav
     if (-not (Test-Path -LiteralPath $tempWav) -or (Get-Item -LiteralPath $tempWav).Length -lt 1000) {
       throw "$id の音声生成に失敗しました。VOICEVOXの状態を確認してください。"
     }
-    & $ffmpeg.Source -y -i $tempWav -vn -codec:a libmp3lame -b:a "$($BitrateKbps)k" -ar 44100 $mp3Path
+    & $ffmpeg.Source -y -loglevel error -i $tempWav -vn -codec:a libmp3lame -b:a "$($BitrateKbps)k" -ar 44100 $mp3Path
     if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath $mp3Path) -or (Get-Item -LiteralPath $mp3Path).Length -lt 1000) {
       throw "$id のMP3作成に失敗しました。ffmpegの状態と空き容量を確認してください。"
     }
