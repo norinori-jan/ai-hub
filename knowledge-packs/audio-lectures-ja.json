@@ -1,8 +1,8 @@
 {
-  "version": 6,
+  "version": 7,
   "language": "ja-JP",
   "title": "AI-HUB 音声講義コース",
-  "description": "基礎・中級・応用・総合演習を段階的に学ぶ日本語講義。62講義を収録。新規講義の音声はMP3形式で作成します。",
+  "description": "基礎・中級・応用・総合演習を段階的に学ぶ日本語講義。64講義を収録。新規講義の音声はMP3形式で作成します。",
   "lessons": [
     {
       "id": "L01",
@@ -839,6 +839,35 @@
         "WF"
       ],
       "script": "総合演習です。金曜の夜八時。あなたは、情報システムの当番です。顧客から、私の情報が、他人に見える状態になっている、と問い合わせが入りました。会員の画面を調べると、確かに、他の会員の氏名と住所が表示されています。\n\nまず、落ち着いて、決められた連絡網に従い、責任者に連絡します。そのうえで、時刻と、確認した事実を、記録します。見つけた画面の状況、問い合わせの内容、あなたが確認した手順です。\n\n次に、拡大を止めます。機能全体を止めるのか、一部だけを止めるのかは、責任者の判断です。止める場合は、利用者への影響と、時間帯を考慮します。止める前に、ログとデータベースの状態を、保全します。\n\n調査では、表示された原因を探ります。直前の変更はなかったか。キャッシュの設定の誤りで、他人の画面が、返されていないか。アクセスの記録で、いつから、何件、どのユーザーに、他人の情報が表示されたのかを確認します。\n\n原因が、設定の誤りだったとします。修正し、キャッシュを削除し、影響を受けた範囲を確定させます。修正の前に、証拠として、設定と記録を、保存しておきます。\n\n次に、報告の判断です。対象の情報の種類と、人数、不正の目的の有無を、確認します。法務と責任者が、個人情報保護委員会への報告が必要かを、判断します。必要なら、事態を知った日を起点に、速報の準備を始めます。\n\n本人への通知と、お客様の窓口、公表の内容も、決めます。確認できた事実と、調査中の事項を、分けて書きます。\n\n再発防止は、変更時のレビュー、キャッシュ設定の試験、他人の情報が表示されないことを確認する自動試験、そして、監視の追加です。\n\nこの演習で、一番大切なのは、一人で解決しようとしないこと、記録を残すこと、事実と推測を分けること。この三つです。"
+    },
+    {
+      "id": "L63",
+      "level": "応用",
+      "title": "狙われる場所と理由｜攻撃者の目線で見る組織の弱点",
+      "minutes": 14,
+      "domains": [
+        "OP",
+        "SC",
+        "NW",
+        "AD"
+      ],
+      "script": "ここでは、攻撃する側の考え方を、守る側が理解するために学びます。具体的な攻撃の手順を知ることが目的ではありません。なぜ狙われ、どこが穴になるのかを知れば、守る優先順位が見えてきます。\n\n公的機関の調査では、組織向けの脅威として、ランサム攻撃による被害が、上位に挙げられています。続いて、委託先やサプライチェーンを狙った攻撃、人工知能の利用をめぐるリスク、脆弱性を悪用した攻撃、標的型攻撃が並びます。順位は年によって変わりますが、傾向は、大きくは変わっていません。\n\n攻撃者が狙う理由の中心は、お金です。データを暗号化して身代金を要求する。盗んだ個人情報を売る。カード情報や口座を悪用する。取引先を装って、振込先を変えさせる。どれも、お金に直結します。\n\n攻撃者は、効率を重視します。成功しやすく、手間が少ない場所から、探します。ここが重要です。小さな会社は、狙われないのではありません。守りが薄く、数多く試せるから、狙われます。自社に価値がなくても、取引先への入り口として、狙われることもあります。\n\n狙われやすい場所は、いくつかに絞られます。一つ目は、外部に公開しているブイピーエヌやファイアウォールなどの機器で、特に、更新が遅れているものです。二つ目は、人のアカウントです。パスワードの使い回しや、偽のサイトへの入力が、起点になります。三つ目は、委託先や取引先です。本命よりも守りが薄いことがあり、一度の侵入で、多くの会社に被害が及びます。\n\n四つ目は、管理者の権限です。奪われると、全体を操作されます。五つ目は、バックアップです。復旧の手段を先に潰せば、身代金を払わせやすくなるため、狙われます。六つ目は、クラウドの設定ミスです。これは、攻撃というより、公開されたものを、拾われる形で、被害になります。\n\nもう一つ、内部の問題があります。退職者のアカウントが残っている、権限が広すぎる、持ち出しを検知できない。内部の人による情報の持ち出しは、公表された事例でも、長い期間、気づかれなかった例があります。\n\nまとめると、攻撃者は、外から見える弱い機器、人、委託先、権限、バックアップ、設定の誤りを、順に探します。守る側は、これを裏返して、自分の組織の、同じ場所を点検します。",
+      "scriptEn": "Here we study how attackers think, so that defenders can understand them. The goal is not to learn attack procedures. If you know why you are targeted and where the weak points are, your defense priorities become clear.\n\nIn surveys by public agencies, ransomware damage is ranked at the top of the threats to organizations. It is followed by attacks on contractors and the supply chain, risks around the use of AI, attacks that exploit vulnerabilities, and targeted attacks. The order changes by year, but the overall trend does not.\n\nThe main motive is money. Encrypt data and demand a ransom. Sell stolen personal information. Abuse card or bank details. Pretend to be a business partner and get the payment destination changed. All of these connect directly to money.\n\nAttackers value efficiency. They look first at places where success is likely and effort is low. This is the key point. Small companies are not ignored. They are targeted because their defenses are thin and attackers can try many of them. Even if your company has nothing of value, you can be targeted as a way into your business partners.\n\nTargeted places fall into a few groups. First, devices exposed to the internet, such as VPN and firewall equipment, especially when updates are late. Second, people's accounts, where reused passwords and fake sites are the starting point. Third, contractors and partners, whose defenses are often weaker than the main target, so one break-in can affect many companies.\n\nFourth, administrator privileges, because if they are stolen, everything can be controlled. Fifth, backups, because removing the means of recovery makes it easier to force a ransom payment. Sixth, cloud misconfiguration, which is less an attack than something exposed being picked up.\n\nThere is also an internal problem: accounts of former employees left active, permissions that are too broad, and data removal that nobody notices. In public cases, insider theft has gone unnoticed for long periods.\n\nIn short, attackers look in turn for weak devices visible from outside, people, contractors, privileges, backups, and mistakes in configuration. Defenders turn this around and check the same places in their own organization."
+    },
+    {
+      "id": "L64",
+      "level": "応用",
+      "title": "今できる防御の優先順位｜効果の大きい順に十項目",
+      "minutes": 15,
+      "domains": [
+        "OP",
+        "SC",
+        "NW",
+        "AD",
+        "BK"
+      ],
+      "script": "防御は、すべてを一度にはできません。効果が大きく、今日から着手できるものから、順番に進めます。ここでは、優先順位の高い十項目を、整理します。\n\n一つ目は、外部に公開している機器の、更新と整理です。ブイピーエヌ、ファイアウォール、リモート接続の機器について、一覧と更新状況を作ります。使っていない公開サービスは、止めます。公表された事例でも、更新されていない機器からの侵入が、繰り返し報告されています。\n\n二つ目は、多要素認証です。管理者、メール、ブイピーエヌ、クラウドから始め、全員に広げます。パスワードの使い回しは、禁止します。\n\n三つ目は、権限を絞ることです。管理者のアカウントを減らし、普段の作業は、一般の権限で行います。退職や異動のときは、アカウントを確実に整理します。\n\n四つ目は、バックアップです。本番のネットワークから隔離した世代を持ち、実際に復元できるかを、定期的に試します。戻せないバックアップは、バックアップではありません。\n\n五つ目は、ログの保存です。流出が起きたとき、調べられるかどうかは、平時の記録で決まります。保存期間を確認し、重要なログは、別の場所にも保管します。\n\n六つ目は、委託先の管理です。契約に、取り扱いの規則、再委託の承認、事故の連絡の期限を書き、守られているかを、確認します。\n\n七つ目は、メールと支払いの、確認手順です。振込先の変更は、メールだけで受けず、別の手段で確認します。\n\n八つ目は、人の教育と、報告しやすい文化です。怪しいメールを開いてしまった人が、すぐに言える環境が、被害を小さくします。\n\n九つ目は、人工知能の利用ルールです。個人情報や機密を、外部のサービスに入力しない決まりと、使ってよい道具の範囲を、定めます。\n\n十番目は、訓練です。夜間に連絡が来た想定で、年に一度でも、実際に動いてみます。連絡網、判断、記録、報告の流れが、動くかを確かめます。\n\nまず今日、三つを紙に書き出してください。外部公開の機器の一覧。多要素認証が未設定のアカウント。そして、バックアップが戻せるかどうか。それだけで、現実の穴が、見えてきます。",
+      "scriptEn": "You cannot do all of defense at once. Start with what has the biggest effect and can begin today. Here are ten priority items.\n\nFirst, update and tidy the devices exposed to the internet. Make a list of VPN, firewall, and remote-access equipment with their update status. Stop services you no longer use. In public cases, break-ins through devices that were not updated are reported again and again.\n\nSecond, multi-factor authentication. Start with administrators, email, VPN, and the cloud, then extend it to everyone. Ban password reuse.\n\nThird, narrow privileges. Reduce administrator accounts and do daily work with ordinary privileges. When people leave or move, clean up their accounts without fail.\n\nFourth, backups. Keep generations isolated from the production network, and test regularly that you can really restore. A backup that cannot be restored is not a backup.\n\nFifth, keep logs. Whether you can investigate a leak depends on records made in normal times. Check retention periods, and store important logs in another place as well.\n\nSixth, manage contractors. Write handling rules, approval of subcontracting, and the deadline for reporting incidents into the contract, and check that they are followed.\n\nSeventh, confirmation steps for email and payment. Never accept a change of payment destination by email alone. Confirm it by another means.\n\nEighth, education and a culture where people can report easily. An environment where someone who opened a suspicious email can say so right away keeps damage small.\n\nNinth, rules for using AI. Set a rule against entering personal or confidential information into outside services, and define the range of tools that may be used.\n\nTenth, drills. Imagine a call at night, and actually run through it, even once a year. Check that the contact chain, judgment, records, and reporting really work.\n\nToday, write three things on paper: the list of internet-facing devices, the accounts without multi-factor authentication, and whether your backups can be restored. Just that will make the real holes visible."
     }
   ]
 }
