@@ -354,6 +354,8 @@ label{color:#40536d;font-size:14px}
       <div class="row" style="align-items:center;margin-top:8px;gap:8px">
         <label for="commuteRate">再生速度</label>
         <select id="commuteRate" style="width:auto"><option value="0.8">0.8倍</option><option value="1" selected>1.0倍</option><option value="1.15">1.15倍</option><option value="1.3">1.3倍</option></select>
+        <label for="commuteLang">言語</label>
+        <select id="commuteLang" style="width:auto"><option value="ja">日本語</option><option value="en">英語</option><option value="jaen">日本語→英語</option></select>
         <a id="commuteDownload" hidden download>この講義を保存</a>
         <button type="button" class="sm" id="commuteOfflineSave">📥 音声をオフライン保存</button>
       </div>
@@ -2018,6 +2020,49 @@ window.__ah={get PACK(){return PACK},get PKD(){return PKD},get MINED(){return MI
  const voiceCreditEl=document.getElementById('voiceCredit');
  if(voiceCreditEl)voiceCreditEl.textContent=VOICE_CREDIT;
  let lessons=[],current=0,loadToken=0,activeSources=[];
+ let enPhase=false,speaking=false,langMode='ja';
+ try{langMode=localStorage.getItem('aihub_audio_lang')||'ja'}catch(_){}
+ if(langMode!=='en'&&langMode!=='jaen')langMode='ja';
+ const langSel=document.getElementById('commuteLang');
+ if(langSel)langSel.value=langMode;
+ const synth=window.speechSynthesis||null;
+ function enMp3(l){return './audio/lectures/en/'+encodeURIComponent(l.id)+'.mp3'}
+ function stopSpeech(){speaking=false;try{if(synth)synth.cancel()}catch(_){}}
+ function pickEn(){try{const v=synth.getVoices().filter(x=>/^en[-_]/i.test(x.lang));return v.find(x=>/^en[-_]US/i.test(x.lang))||v[0]||null}catch(_){return null}}
+ function speakEn(l,onEnd){
+  if(!synth||!l||!l.scriptEn){status.textContent='この講義の英語の台本はまだありません。';if(onEnd)onEnd(false,true);return}
+  stopSpeech();speaking=true;
+  const parts=[];
+  l.scriptEn.split(/\n+/).forEach(p=>{(p.match(/[^.!?]+[.!?]*\s*/g)||[p]).forEach(s=>{s=s.trim();if(s)parts.push(s)})});
+  let i=0;
+  const step=()=>{
+   if(!speaking)return;
+   if(i>=parts.length){speaking=false;if(onEnd)onEnd(true,false);return}
+   const u=new SpeechSynthesisUtterance(parts[i++]);
+   u.lang='en-US';const v=pickEn();try{if(v)u.voice=v}catch(_){}
+   u.rate=Number(document.getElementById('commuteRate').value)||1;
+   u.onend=step;u.onerror=()=>{speaking=false;status.textContent='英語の読み上げが止まりました。'};
+   synth.speak(u);
+  };
+  status.textContent='英語（端末の音声）で読み上げ中です。画面をロックすると止まることがあります。';
+  step();
+ }
+ function afterEnglish(ok,none){
+  enPhase=false;
+  if(!(ok||(none&&langMode==='jaen'))||current>=lessons.length-1)return;
+  load(current+1);
+  if(langMode==='en')playEnglish(lessons[current]);
+  else if(audio.src)audio.play().catch(()=>{});
+ }
+ function playEnglish(l){
+  if(!l)return;
+  stopSpeech();enPhase=true;
+  audio.onerror=()=>{audio.onerror=null;speakEn(l,afterEnglish)};
+  audio.src=new URL(enMp3(l),document.baseURI).href;
+  status.textContent='英語の音声を再生します。';
+  audio.play().catch(()=>{});
+ }
+ if(langSel)langSel.addEventListener('change',()=>{langMode=langSel.value;try{localStorage.setItem('aihub_audio_lang',langMode)}catch(_){};audio.pause();stopSpeech();enPhase=false;if(lessons.length)load(current)});
  const $=id=>document.getElementById(id);
  function candidates(l){
   const base='./audio/lectures/voicevox/'+encodeURIComponent(l.id);
@@ -2057,7 +2102,9 @@ window.__ah={get PACK(){return PACK},get PKD(){return PKD},get MINED(){return MI
     tryNext();
    };
   };
-  tryNext();
+  stopSpeech();enPhase=false;
+  if(langMode==='en'){status.textContent=l.scriptEn?'英語で聴きます。▶ 再生を押してください。':'この講義の英語の台本はまだありません。'}
+  else tryNext();
   if('mediaSession' in navigator && 'MediaMetadata' in window){
    navigator.mediaSession.metadata=new MediaMetadata({title:l.title,artist:'AI-HUB 日本語IT実務講義',album:'通勤用音声講義'});
    try{
@@ -2070,11 +2117,14 @@ window.__ah={get PACK(){return PACK},get PKD(){return PKD},get MINED(){return MI
   }
  }
  $('commutePlay').addEventListener('click',()=>{
+  if(synth&&synth.paused){synth.resume();return}
+  if(langMode==='en'){playEnglish(lessons[current]);return}
+  enPhase=false;
   if(!audio.src){status.textContent='この講義の音声ファイルはまだありません。本文読み上げを利用してください。';return}
   audio.play().catch(e=>status.textContent='再生できません：'+e.message);
  });
- $('commutePause').addEventListener('click',()=>audio.pause());
- $('commuteStop').addEventListener('click',()=>{audio.pause();audio.currentTime=0});
+ $('commutePause').addEventListener('click',()=>{audio.pause();try{if(speaking&&synth)synth.pause()}catch(_){}});
+ $('commuteStop').addEventListener('click',()=>{audio.pause();audio.currentTime=0;stopSpeech();enPhase=false});
  $('commutePrev').addEventListener('click',()=>load(current-1));
  $('commuteNext').addEventListener('click',()=>load(current+1));
  $('commuteRate').addEventListener('change',e=>audio.playbackRate=Number(e.target.value));
@@ -2088,7 +2138,7 @@ window.__ah={get PACK(){return PACK},get PKD(){return PKD},get MINED(){return MI
    const reg=await navigator.serviceWorker.ready;
    const worker=reg.active||navigator.serviceWorker.controller;
    if(!worker)throw new Error('保存機能が準備できていません。ページを再読み込みしてください');
-   const paths=lessons.map(l=>'./audio/lectures/voicevox/'+l.id+'.mp3');
+   const paths=lessons.map(l=>'./audio/lectures/voicevox/'+l.id+'.mp3').concat(lessons.filter(l=>l.scriptEn).map(l=>enMp3(l)));
    const channel=new MessageChannel();
    const result=new Promise((resolve,reject)=>{
     const timer=setTimeout(()=>reject(new Error('保存応答がありません')),60000);
@@ -2102,7 +2152,12 @@ window.__ah={get PACK(){return PACK},get PKD(){return PKD},get MINED(){return MI
   finally{btn.disabled=false}
  });
  select.addEventListener('change',()=>load(Number(select.value)));
- audio.addEventListener('ended',()=>{if(current<lessons.length-1){load(current+1);if(audio.src)audio.play().catch(()=>{})}});
+ audio.addEventListener('ended',()=>{
+  const l=lessons[current];
+  if(langMode==='jaen'&&!enPhase&&l){playEnglish(l);return}
+  if(enPhase){afterEnglish(true,false);return}
+  if(current<lessons.length-1){load(current+1);if(audio.src)audio.play().catch(()=>{})}
+ });
  fetch('./knowledge-packs/audio-lectures-ja.json').then(r=>{if(!r.ok)throw new Error('講義一覧を取得できません');return r.json()}).then(d=>{
   lessons=d.lessons||[];
   load(Number(select.value)||0);

@@ -1,5 +1,5 @@
 /* AI-HUB offline-first service worker */
-const CACHE_NAME = 'ai-hub-offline-v13';
+const CACHE_NAME = 'ai-hub-offline-v14';
 const APP_FILES = [
   './',
   './index.html',
@@ -59,7 +59,7 @@ self.addEventListener('message', event => {
         for (const path of paths) {
           try {
             const url = new URL(path, APP_BASE);
-            if (url.origin !== self.location.origin || !url.pathname.includes('/audio/lectures/voicevox/')) {
+            if (url.origin !== self.location.origin || !(url.pathname.includes('/audio/lectures/voicevox/') || url.pathname.includes('/audio/lectures/en/'))) {
               skipped++;
               continue;
             }
