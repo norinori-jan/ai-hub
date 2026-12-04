@@ -125,5 +125,6 @@ AI-HUBはPWAとしてホーム画面／デスクトップに追加でき、教�
 
 ## 音声講義の拡張
 
+- 音声講義をL41〜L52の12本追加し、全52本になりました。L41〜L52ではルーティング、IPv6、クラウド接続、Microsoft 365管理、Entra ID、Intune、プロジェクト管理、アジャイル、データ分析、機械学習、IoT、総合ケースを扱います。
 - 音声講義をL01〜L40の40本に拡張しました。L33〜L40ではDocker、Kubernetes、クラウド、IAM、Git、CI/CD、監視設計、クラウド障害の総合演習を扱います。
 - 新しく作る講義音声はMP3形式を標準とします。制作方法は [VOICEVOX Windowsガイド](docs/VOICEVOX-WINDOWS-GUIDE.md) を参照してください。
