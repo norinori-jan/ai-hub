@@ -1,0 +1,438 @@
+{
+  "version": 1,
+  "note": "status: current | needs-update. reviewEveryDays: 90 for legal/threat/product-name-heavy lectures.",
+  "lectures": {
+    "L01": {
+      "status": "current",
+      "reviewedAt": "2026-12-05",
+      "reviewEveryDays": 180,
+      "note": ""
+    },
+    "L02": {
+      "status": "current",
+      "reviewedAt": "2026-12-05",
+      "reviewEveryDays": 180,
+      "note": ""
+    },
+    "L03": {
+      "status": "current",
+      "reviewedAt": "2026-12-05",
+      "reviewEveryDays": 180,
+      "note": ""
+    },
+    "L04": {
+      "status": "current",
+      "reviewedAt": "2026-12-05",
+      "reviewEveryDays": 180,
+      "note": ""
+    },
+    "L05": {
+      "status": "current",
+      "reviewedAt": "2026-12-05",
+      "reviewEveryDays": 180,
+      "note": ""
+    },
+    "L06": {
+      "status": "current",
+      "reviewedAt": "2026-12-05",
+      "reviewEveryDays": 180,
+      "note": ""
+    },
+    "L07": {
+      "status": "current",
+      "reviewedAt": "2026-12-05",
+      "reviewEveryDays": 180,
+      "note": ""
+    },
+    "L08": {
+      "status": "current",
+      "reviewedAt": "2026-12-05",
+      "reviewEveryDays": 180,
+      "note": ""
+    },
+    "L09": {
+      "status": "current",
+      "reviewedAt": "2026-12-05",
+      "reviewEveryDays": 180,
+      "note": ""
+    },
+    "L10": {
+      "status": "current",
+      "reviewedAt": "2026-12-05",
+      "reviewEveryDays": 180,
+      "note": ""
+    },
+    "L11": {
+      "status": "current",
+      "reviewedAt": "2026-12-05",
+      "reviewEveryDays": 180,
+      "note": ""
+    },
+    "L12": {
+      "status": "current",
+      "reviewedAt": "2026-12-05",
+      "reviewEveryDays": 180,
+      "note": ""
+    },
+    "L13": {
+      "status": "current",
+      "reviewedAt": "2026-12-05",
+      "reviewEveryDays": 180,
+      "note": ""
+    },
+    "L14": {
+      "status": "current",
+      "reviewedAt": "2026-12-05",
+      "reviewEveryDays": 180,
+      "note": ""
+    },
+    "L15": {
+      "status": "current",
+      "reviewedAt": "2026-12-05",
+      "reviewEveryDays": 180,
+      "note": ""
+    },
+    "L16": {
+      "status": "current",
+      "reviewedAt": "2026-12-05",
+      "reviewEveryDays": 180,
+      "note": ""
+    },
+    "L17": {
+      "status": "current",
+      "reviewedAt": "2026-12-05",
+      "reviewEveryDays": 180,
+      "note": ""
+    },
+    "L18": {
+      "status": "current",
+      "reviewedAt": "2026-12-05",
+      "reviewEveryDays": 180,
+      "note": ""
+    },
+    "L19": {
+      "status": "current",
+      "reviewedAt": "2026-12-05",
+      "reviewEveryDays": 180,
+      "note": ""
+    },
+    "L20": {
+      "status": "current",
+      "reviewedAt": "2026-12-05",
+      "reviewEveryDays": 180,
+      "note": ""
+    },
+    "L21": {
+      "status": "current",
+      "reviewedAt": "2026-12-05",
+      "reviewEveryDays": 180,
+      "note": ""
+    },
+    "L22": {
+      "status": "current",
+      "reviewedAt": "2026-12-05",
+      "reviewEveryDays": 180,
+      "note": ""
+    },
+    "L23": {
+      "status": "current",
+      "reviewedAt": "2026-12-05",
+      "reviewEveryDays": 180,
+      "note": ""
+    },
+    "L24": {
+      "status": "current",
+      "reviewedAt": "2026-12-05",
+      "reviewEveryDays": 180,
+      "note": ""
+    },
+    "L25": {
+      "status": "current",
+      "reviewedAt": "2026-12-05",
+      "reviewEveryDays": 180,
+      "note": ""
+    },
+    "L26": {
+      "status": "current",
+      "reviewedAt": "2026-12-05",
+      "reviewEveryDays": 180,
+      "note": ""
+    },
+    "L27": {
+      "status": "current",
+      "reviewedAt": "2026-12-05",
+      "reviewEveryDays": 180,
+      "note": ""
+    },
+    "L28": {
+      "status": "current",
+      "reviewedAt": "2026-12-05",
+      "reviewEveryDays": 180,
+      "note": ""
+    },
+    "L29": {
+      "status": "current",
+      "reviewedAt": "2026-12-05",
+      "reviewEveryDays": 180,
+      "note": ""
+    },
+    "L30": {
+      "status": "current",
+      "reviewedAt": "2026-12-05",
+      "reviewEveryDays": 180,
+      "note": ""
+    },
+    "L31": {
+      "status": "current",
+      "reviewedAt": "2026-12-05",
+      "reviewEveryDays": 180,
+      "note": ""
+    },
+    "L32": {
+      "status": "current",
+      "reviewedAt": "2026-12-05",
+      "reviewEveryDays": 180,
+      "note": ""
+    },
+    "L33": {
+      "status": "current",
+      "reviewedAt": "2026-12-05",
+      "reviewEveryDays": 180,
+      "note": ""
+    },
+    "L34": {
+      "status": "current",
+      "reviewedAt": "2026-12-05",
+      "reviewEveryDays": 180,
+      "note": ""
+    },
+    "L35": {
+      "status": "current",
+      "reviewedAt": "2026-12-05",
+      "reviewEveryDays": 180,
+      "note": ""
+    },
+    "L36": {
+      "status": "current",
+      "reviewedAt": "2026-12-05",
+      "reviewEveryDays": 180,
+      "note": ""
+    },
+    "L37": {
+      "status": "current",
+      "reviewedAt": "2026-12-05",
+      "reviewEveryDays": 180,
+      "note": ""
+    },
+    "L38": {
+      "status": "current",
+      "reviewedAt": "2026-12-05",
+      "reviewEveryDays": 180,
+      "note": ""
+    },
+    "L39": {
+      "status": "current",
+      "reviewedAt": "2026-12-05",
+      "reviewEveryDays": 180,
+      "note": ""
+    },
+    "L40": {
+      "status": "current",
+      "reviewedAt": "2026-12-05",
+      "reviewEveryDays": 180,
+      "note": ""
+    },
+    "L41": {
+      "status": "current",
+      "reviewedAt": "2026-12-05",
+      "reviewEveryDays": 180,
+      "note": ""
+    },
+    "L42": {
+      "status": "current",
+      "reviewedAt": "2026-12-05",
+      "reviewEveryDays": 180,
+      "note": ""
+    },
+    "L43": {
+      "status": "current",
+      "reviewedAt": "2026-12-05",
+      "reviewEveryDays": 90,
+      "note": ""
+    },
+    "L44": {
+      "status": "current",
+      "reviewedAt": "2026-12-05",
+      "reviewEveryDays": 90,
+      "note": ""
+    },
+    "L45": {
+      "status": "current",
+      "reviewedAt": "2026-12-05",
+      "reviewEveryDays": 90,
+      "note": ""
+    },
+    "L46": {
+      "status": "current",
+      "reviewedAt": "2026-12-05",
+      "reviewEveryDays": 90,
+      "note": ""
+    },
+    "L47": {
+      "status": "current",
+      "reviewedAt": "2026-12-05",
+      "reviewEveryDays": 180,
+      "note": ""
+    },
+    "L48": {
+      "status": "current",
+      "reviewedAt": "2026-12-05",
+      "reviewEveryDays": 180,
+      "note": ""
+    },
+    "L49": {
+      "status": "current",
+      "reviewedAt": "2026-12-05",
+      "reviewEveryDays": 180,
+      "note": ""
+    },
+    "L50": {
+      "status": "current",
+      "reviewedAt": "2026-12-05",
+      "reviewEveryDays": 180,
+      "note": ""
+    },
+    "L51": {
+      "status": "current",
+      "reviewedAt": "2026-12-05",
+      "reviewEveryDays": 180,
+      "note": ""
+    },
+    "L52": {
+      "status": "current",
+      "reviewedAt": "2026-12-05",
+      "reviewEveryDays": 180,
+      "note": ""
+    },
+    "L53": {
+      "status": "current",
+      "reviewedAt": "2026-12-05",
+      "reviewEveryDays": 90,
+      "note": ""
+    },
+    "L54": {
+      "status": "current",
+      "reviewedAt": "2026-12-05",
+      "reviewEveryDays": 90,
+      "note": ""
+    },
+    "L55": {
+      "status": "current",
+      "reviewedAt": "2026-12-05",
+      "reviewEveryDays": 90,
+      "note": ""
+    },
+    "L56": {
+      "status": "current",
+      "reviewedAt": "2026-12-05",
+      "reviewEveryDays": 90,
+      "note": ""
+    },
+    "L57": {
+      "status": "current",
+      "reviewedAt": "2026-12-05",
+      "reviewEveryDays": 90,
+      "note": ""
+    },
+    "L58": {
+      "status": "current",
+      "reviewedAt": "2026-12-05",
+      "reviewEveryDays": 90,
+      "note": ""
+    },
+    "L59": {
+      "status": "current",
+      "reviewedAt": "2026-12-05",
+      "reviewEveryDays": 90,
+      "note": ""
+    },
+    "L60": {
+      "status": "current",
+      "reviewedAt": "2026-12-05",
+      "reviewEveryDays": 90,
+      "note": ""
+    },
+    "L61": {
+      "status": "current",
+      "reviewedAt": "2026-12-05",
+      "reviewEveryDays": 90,
+      "note": ""
+    },
+    "L62": {
+      "status": "current",
+      "reviewedAt": "2026-12-05",
+      "reviewEveryDays": 90,
+      "note": ""
+    },
+    "L63": {
+      "status": "current",
+      "reviewedAt": "2026-12-05",
+      "reviewEveryDays": 90,
+      "note": ""
+    },
+    "L64": {
+      "status": "current",
+      "reviewedAt": "2026-12-05",
+      "reviewEveryDays": 90,
+      "note": ""
+    },
+    "L65": {
+      "status": "current",
+      "reviewedAt": "2026-12-05",
+      "reviewEveryDays": 180,
+      "note": ""
+    },
+    "L66": {
+      "status": "current",
+      "reviewedAt": "2026-12-05",
+      "reviewEveryDays": 180,
+      "note": ""
+    },
+    "L67": {
+      "status": "current",
+      "reviewedAt": "2026-12-05",
+      "reviewEveryDays": 180,
+      "note": ""
+    },
+    "L68": {
+      "status": "current",
+      "reviewedAt": "2026-12-05",
+      "reviewEveryDays": 180,
+      "note": ""
+    },
+    "L69": {
+      "status": "current",
+      "reviewedAt": "2026-12-05",
+      "reviewEveryDays": 90,
+      "note": ""
+    },
+    "L70": {
+      "status": "current",
+      "reviewedAt": "2026-12-05",
+      "reviewEveryDays": 180,
+      "note": ""
+    },
+    "L71": {
+      "status": "current",
+      "reviewedAt": "2026-12-05",
+      "reviewEveryDays": 90,
+      "note": ""
+    },
+    "L72": {
+      "status": "current",
+      "reviewedAt": "2026-12-05",
+      "reviewEveryDays": 90,
+      "note": ""
+    }
+  }
+}
