@@ -33,7 +33,7 @@ ol.ex{margin:6px 0;padding-left:1.4em;font-size:14px}ol.ex code{color:var(--ac)}
 <div class="tabs"><button class="tab on" data-t="tpl">コマンド</button><button class="tab" data-t="fn">関数（ps-toolkit）</button><button class="tab" data-t="pipe">パイプライン組み立て</button></div>
 
 <section id="p-tpl"><div class="chips row" id="chipsTpl"></div><div id="listTpl"></div></section>
-<section id="p-fn" class="hide"><p class="dim">先に <code>. .\scripts\ps-toolkit.ps1</code> を読み込みます。関数は読み取り専用です。一覧は <code>Hub-Help</code>。</p><div id="listFn"></div></section>
+<section id="p-fn" class="hide"><p class="dim">PowerShell版：先に <code>. .\scripts\ps-toolkit.ps1</code> を読み込みます（一覧は <code>Hub-Help</code>）。bash版（<code>hub_</code>で始まる関数）：先に <code>. ./scripts/linux-toolkit.sh</code> を読み込みます（一覧は <code>hub_help</code>）。どれも読み取り専用です。</p><div id="listFn"></div></section>
 <section id="p-pipe" class="hide">
   <div class="card"><b>1. 元になるデータ</b>
     <select id="pSrc"></select>
@@ -124,13 +124,73 @@ var F=[
 {id:'f_hash',t:'Hub-FileHash｜SHA256',risk:'R',d:'',params:[P('path','ファイル','path','C:\\evidence\\sample.log')],parts:[{s:'Hub-FileHash',n:'ハッシュの関数',c:'cmd'},{s:'-Path {{path}}',n:'ファイル',c:'prm'}]},
 {id:'f_disk',t:'Hub-DiskUsage｜大きいフォルダー',risk:'R',d:'',params:[P('path','場所','path','C:\\Users'),P('top','件数','num',15,{min:1,max:200})],parts:[{s:'Hub-DiskUsage',n:'フォルダー容量の関数',c:'cmd'},{s:'-Path {{path}}',n:'場所',c:'prm'},{s:'-Top {{top}}',n:'件数',c:'prm'}]}
 ];
-T.forEach(function(x){x.kind='tpl'});F.forEach(function(x){x.kind='fn'});
+
+var LX=function(id,t,d,params,parts){return{g:'Linux',id:id,t:t,risk:'R',plat:'Linux（bash）',d:d,params:params,parts:parts,noWrap:true}};
+var TL=[
+LX('l_fail','SSHの失敗ログインを表示','パスワード失敗の行を新しい順に。ログの場所は配布元で違う（Debian/Ubuntu系は auth.log、RHEL系は secure）。',[P('log','ログの場所','sel','/var/log/auth.log',{opts:['/var/log/auth.log','/var/log/secure']}),P('n','表示する行数','num',50,{min:1,max:5000})],[
+ {s:'sudo grep -a',n:'管理者権限で、文字列を含む行を探す（-aはバイナリ混在でも読む）',c:'cmd'},{s:"'Failed password'",n:'パスワード認証の失敗',c:'val'},{s:'{{log}}',n:'認証ログのファイル',c:'prm',raw:true},{s:'|',n:'つなぐ',c:'pipe'},{s:'tail -n {{n}}',n:'末尾の{{n}}行（新しい側）',c:'cmd'}]),
+LX('l_failip','SSH失敗の送信元を数える','送信元アドレスごとの失敗回数。総当たりの疑いを見る。',[P('log','ログの場所','sel','/var/log/auth.log',{opts:['/var/log/auth.log','/var/log/secure']}),P('n','上位の件数','num',20,{min:1,max:500})],[
+ {s:'sudo grep -a',n:'失敗の行を探す',c:'cmd'},{s:"'Failed password'",n:'パスワード失敗',c:'val'},{s:'{{log}}',n:'認証ログ',c:'prm',raw:true},{s:'|',n:'つなぐ',c:'pipe'},
+ {s:"awk '{print $(NF-3)}'",n:'行末から4番目（送信元アドレス）を取り出す',c:'cmd'},{s:'|',n:'つなぐ',c:'pipe'},{s:'sort | uniq -c',n:'同じものを数える',c:'cmd'},{s:'|',n:'つなぐ',c:'pipe'},{s:'sort -rn',n:'多い順',c:'cmd'},{s:'|',n:'つなぐ',c:'pipe'},{s:'head -n {{n}}',n:'上位{{n}}件',c:'cmd'}]),
+LX('l_last','最近のログイン履歴','誰が、いつ、どこから入ったか。',[P('n','件数','num',20,{min:1,max:500})],[{s:'last',n:'ログイン履歴',c:'cmd'},{s:'-n {{n}}',n:'最新の{{n}}件',c:'prm'}]),
+LX('l_listen','待ち受けているポート','想定外のポートで待ち受けていないか。',[],[{s:'sudo ss',n:'ソケットの状態を表示（管理者でプロセス名も出る）',c:'cmd'},{s:'-tulpn',n:'TCP・UDP、待ち受け、プロセス、数字のまま',c:'prm'}]),
+LX('l_est','確立している通信','外部への通信と、その持ち主のプロセス。',[],[{s:'sudo ss',n:'ソケットの状態',c:'cmd'},{s:'-tnp state established',n:'TCPで確立中のものをプロセス付きで',c:'prm'}]),
+LX('l_ps','プロセスの親子関係','不審なプロセスの親が何か。',[],[{s:'ps',n:'プロセス一覧',c:'cmd'},{s:'-eo pid,ppid,user,etime,cmd',n:'番号・親番号・ユーザー・経過時間・コマンド',c:'prm'},{s:'--forest',n:'親子を木の形で',c:'prm'}]),
+LX('l_cron','ユーザーのcron（定期実行）','居座りの確認。',[P('user','ユーザー名','host','root')],[{s:'sudo crontab',n:'定期実行の設定を表示',c:'cmd'},{s:'-l',n:'一覧',c:'prm'},{s:'-u {{user}}',n:'対象のユーザー',c:'prm'}]),
+LX('l_timer','systemdのタイマー','定期実行のもう一つの場所。',[],[{s:'systemctl list-timers',n:'タイマーの一覧',c:'cmd'},{s:'--all',n:'無効なものも含める',c:'prm'}]),
+LX('l_recent','最近変更されたファイル','指定の場所で、直近に変更されたファイル。全体を探すと重いので、本番の時間帯は避ける。',[P('path','探す場所','path','/var/www'),P('min','何分以内','num',1440,{min:1,max:525600}),P('n','件数','num',50,{min:1,max:5000})],[
+ {s:'sudo find',n:'ファイルを探す',c:'cmd'},{s:'{{path}}',n:'探す場所',c:'prm'},{s:'-xdev -type f',n:'同じディスクの中、ファイルだけ',c:'prm'},{s:'-mmin -{{min}}',n:'{{min}}分以内に変更',c:'prm'},{s:"-printf '%TY-%Tm-%Td %TH:%TM  %s  %p\\n'",n:'時刻・大きさ・場所の形で出す',c:'val'},{s:'|',n:'つなぐ',c:'pipe'},{s:'sort -r',n:'新しい順',c:'cmd'},{s:'|',n:'つなぐ',c:'pipe'},{s:'head -n {{n}}',n:'先頭{{n}}件',c:'cmd'}]),
+LX('l_uid0','UID 0（管理者権限）のアカウント','root以外にいないか。',[],[{s:'awk',n:'行を分解して処理する',c:'cmd'},{s:"-F: '$3==0 {print $1}'",n:'区切りは:、3番目（UID）が0のユーザー名',c:'val'},{s:'/etc/passwd',n:'ユーザーの一覧ファイル',c:'prm'}]),
+LX('l_sudo','sudo・wheelグループのメンバー','管理操作ができる人。',[],[{s:'getent group',n:'グループの情報を表示',c:'cmd'},{s:'sudo wheel',n:'対象のグループ',c:'prm'}]),
+LX('l_sha','ファイルのハッシュ','SHA256。',[P('path','ファイルの場所','path','/var/log/auth.log')],[{s:'sha256sum',n:'SHA256を計算',c:'cmd'},{s:'{{path}}',n:'対象のファイル',c:'prm'}]),
+LX('l_du','大きいフォルダー','容量を使っている場所。',[P('path','場所','path','/var'),P('n','件数','num',15,{min:1,max:200})],[{s:'sudo du',n:'使用量を調べる',c:'cmd'},{s:'-xh --max-depth=1',n:'同じディスク内、読みやすい単位、1階層だけ',c:'prm'},{s:'{{path}}',n:'場所',c:'prm'},{s:'2>/dev/null',n:'権限のエラーを表示しない',c:'prm'},{s:'|',n:'つなぐ',c:'pipe'},{s:'sort -rh',n:'大きい順',c:'cmd'},{s:'|',n:'つなぐ',c:'pipe'},{s:'head -n {{n}}',n:'上位{{n}}件',c:'cmd'}]),
+LX('l_cert','証明書の発行元と期限','openssl で読む。',[P('host','宛先','host','example.com'),P('port','ポート','num',443,{min:1,max:65535})],[
+ {s:'echo |',n:'入力を空にして接続をすぐ閉じる',c:'cmd'},{s:'openssl s_client',n:'TLS接続して証明書を取る',c:'cmd'},{s:'-connect {{host}}:{{port}}',n:'宛先',c:'prm',raw:true},{s:'-servername {{host}}',n:'サーバー名（SNI）',c:'prm',raw:true},{s:'2>/dev/null',n:'経過の表示を消す',c:'prm'},{s:'|',n:'つなぐ',c:'pipe'},{s:'openssl x509',n:'証明書を読む',c:'cmd'},{s:'-noout -subject -issuer -dates',n:'名前・発行元・期限だけ表示',c:'prm'}]),
+LX('l_failed','失敗したsystemdユニット','止まっているサービス。',[],[{s:'systemctl',n:'サービス管理',c:'cmd'},{s:'--failed',n:'失敗した状態のもの',c:'prm'}]),
+LX('l_jerr','直近のエラーログ','journalのエラー以上。',[P('h','何時間さかのぼる','num',24,{min:1,max:720})],[{s:'sudo journalctl',n:'systemdのログを読む',c:'cmd'},{s:'-p err',n:'エラー以上',c:'prm'},{s:"--since '{{h}} hours ago'",n:'直近{{h}}時間',c:'prm'},{s:'--no-pager',n:'ページ送りしない',c:'prm'}])
+];
+var CL=function(id,t,plat,d,params,parts){return{g:'クラウド',id:id,t:t,risk:'R',plat:plat,d:(d||'')+'（実環境で未検証。公式の最新仕様を確認してください）',params:params,parts:parts,noWrap:true}};
+var TC=[
+CL('c_sts','AWS：いま誰として操作しているか','AWS CLI','',[],[{s:'aws sts get-caller-identity',n:'現在の認証情報の持ち主（アカウントとユーザー）',c:'cmd'}]),
+CL('c_s3pab','AWS：S3の公開ブロック設定','AWS CLI','バケットが公開されないよう設定されているか。',[P('bucket','バケット名','host','example-bucket')],[{s:'aws s3api get-public-access-block',n:'公開アクセスのブロック設定を取得',c:'cmd'},{s:'--bucket {{bucket}}',n:'対象のバケット',c:'prm'}]),
+CL('c_s3pol','AWS：S3が公開状態か','AWS CLI','',[P('bucket','バケット名','host','example-bucket')],[{s:'aws s3api get-bucket-policy-status',n:'ポリシーによる公開状態を取得',c:'cmd'},{s:'--bucket {{bucket}}',n:'対象のバケット',c:'prm'}]),
+CL('c_iamkeys','AWS：ユーザーのアクセスキー一覧','AWS CLI','古くて使われていないキーを探す。',[P('user','IAMユーザー名','host','example-user')],[{s:'aws iam list-access-keys',n:'アクセスキーの一覧',c:'cmd'},{s:'--user-name {{user}}',n:'対象のユーザー',c:'prm'}]),
+CL('c_keyused','AWS：アクセスキーの最終使用','AWS CLI','',[P('key','アクセスキーID','host','AKIAEXAMPLE')],[{s:'aws iam get-access-key-last-used',n:'最後にいつ・どのサービスで使われたか',c:'cmd'},{s:'--access-key-id {{key}}',n:'対象のキー',c:'prm'}]),
+CL('c_ct','AWS：コンソールログインの履歴','AWS CLI','CloudTrailで直近のログイン。',[P('n','件数','num',20,{min:1,max:50})],[{s:'aws cloudtrail lookup-events',n:'操作履歴を検索',c:'cmd'},{s:'--lookup-attributes AttributeKey=EventName,AttributeValue=ConsoleLogin',n:'ConsoleLogin（コンソールへのログイン）に絞る',c:'prm'},{s:'--max-results {{n}}',n:'最大{{n}}件',c:'prm'}]),
+CL('c_sg','AWS：全世界に開いているセキュリティグループ','AWS CLI','0.0.0.0/0 を許可している規則。',[],[{s:'aws ec2 describe-security-groups',n:'セキュリティグループの一覧',c:'cmd'},{s:'--filters Name=ip-permission.cidr,Values=0.0.0.0/0',n:'全世界からの許可を含むものに絞る',c:'prm'},{s:"--query 'SecurityGroups[].[GroupId,GroupName]'",n:'ID と名前だけ取り出す',c:'prm'},{s:'--output table',n:'表で表示',c:'prm'}]),
+CL('c_azacct','Azure：いまのサブスクリプション','Azure CLI','',[],[{s:'az account show',n:'ログイン中のアカウントと契約',c:'cmd'},{s:'--output table',n:'表で表示',c:'prm'}]),
+CL('c_azrole','Azure：ユーザーの権限割り当て','Azure CLI','権限が広すぎないか。',[P('user','ユーザー（メールアドレスなど）','host','user@example.com')],[{s:'az role assignment list',n:'ロールの割り当て一覧',c:'cmd'},{s:'--assignee {{user}}',n:'対象のユーザー',c:'prm'},{s:'--all',n:'すべての範囲',c:'prm'},{s:'--output table',n:'表で表示',c:'prm'}]),
+CL('c_azlog','Azure：アクティビティログ','Azure CLI','誰が、いつ、何を変更したか。',[P('d','何日さかのぼる','num',1,{min:1,max:90}),P('n','最大件数','num',50,{min:1,max:1000})],[{s:'az monitor activity-log list',n:'操作の記録を取得',c:'cmd'},{s:'--offset {{d}}d',n:'直近{{d}}日',c:'prm'},{s:'--max-events {{n}}',n:'最大{{n}}件',c:'prm'},{s:'--output table',n:'表で表示',c:'prm'}]),
+CL('c_azstor','Azure：ストレージの匿名公開設定','Azure CLI','',[P('name','ストレージアカウント名','host','examplestorage')],[{s:'az storage account show',n:'ストレージアカウントの情報',c:'cmd'},{s:'--name {{name}}',n:'対象',c:'prm'},{s:'--query allowBlobPublicAccess',n:'匿名公開が許可されているか',c:'prm'}]),
+CL('c_kql','Microsoft Entra：失敗サインインの集計（KQL）','Log Analytics / Sentinel','ユーザーと送信元ごとの失敗回数。ポータルのログ画面に貼る。',[P('h','何時間さかのぼる','num',24,{min:1,max:720}),P('n','上位の件数','num',20,{min:1,max:500})],[
+ {s:'SigninLogs',n:'サインインのログ表',c:'cmd'},{s:'|',n:'つなぐ',c:'pipe'},{s:'where TimeGenerated > ago({{h}}h)',n:'直近{{h}}時間',c:'cmd'},{s:'|',n:'つなぐ',c:'pipe'},{s:'where ResultType != 0',n:'失敗したものだけ（0は成功）',c:'cmd'},{s:'|',n:'つなぐ',c:'pipe'},{s:'summarize Count=count() by UserPrincipalName, IPAddress',n:'ユーザーと送信元ごとに数える',c:'cmd'},{s:'|',n:'つなぐ',c:'pipe'},{s:'top {{n}} by Count desc',n:'多い順に上位{{n}}件',c:'cmd'}]),
+CL('c_inbox','Exchange Online：受信ルールの確認','Exchange Online PowerShell','自動転送・削除のルール。情報を抜き取る典型の手口。',[P('user','メールボックス（メールアドレス）','host','user@example.com')],[
+ {s:'Get-InboxRule',n:'受信ルールの一覧',c:'cmd'},{s:'-Mailbox {{user}}',n:'対象のメールボックス',c:'prm'},{s:'|',n:'つなぐ',c:'pipe'},{s:'Select-Object Name, Enabled, ForwardTo, ForwardAsAttachmentTo, RedirectTo, DeleteMessage',n:'転送・リダイレクト・削除に関する項目',c:'cmd'}])
+];
+TL.concat(TC).forEach(function(x){T.push(x)});
+var FB=function(id,t,d,params,parts){return{id:id,t:t,risk:'R',d:d,params:params,parts:parts,kind:'bfn',noWrap:true}};
+var FL=[
+FB('b_fail','hub_failed_logins｜SSH失敗の送信元を集計','上位N件。',[P('n','上位の件数','num',20,{min:1,max:500})],[{s:'hub_failed_logins',n:'失敗ログインを送信元別に集計',c:'cmd'},{s:'{{n}}',n:'上位の件数',c:'prm',raw:true}]),
+FB('b_logins','hub_logins｜ログイン履歴','',[P('n','件数','num',20,{min:1,max:500})],[{s:'hub_logins',n:'最近のログイン',c:'cmd'},{s:'{{n}}',n:'件数',c:'prm',raw:true}]),
+FB('b_listen','hub_listening｜待ち受けポート','',[],[{s:'hub_listening',n:'待ち受けポートの一覧',c:'cmd'}]),
+FB('b_conn','hub_connections｜確立している通信','',[],[{s:'hub_connections',n:'確立している通信',c:'cmd'}]),
+FB('b_tree','hub_proc_tree｜プロセスの親子関係','',[],[{s:'hub_proc_tree',n:'プロセスの木',c:'cmd'}]),
+FB('b_pers','hub_persistence｜cron・タイマー・有効なサービス','',[],[{s:'hub_persistence',n:'居座りの場所の一覧',c:'cmd'}]),
+FB('b_users','hub_users｜UID 0・sudo・ログインシェル','',[],[{s:'hub_users',n:'アカウントの確認',c:'cmd'}]),
+FB('b_rec','hub_recent_files｜最近変更されたファイル','',[P('path','場所','path','/var/www'),P('min','何分以内','num',1440,{min:1,max:525600}),P('n','件数','num',100,{min:1,max:5000})],[{s:'hub_recent_files',n:'最近のファイル',c:'cmd'},{s:'{{path}}',n:'場所',c:'prm'},{s:'{{min}}',n:'分',c:'prm',raw:true},{s:'{{n}}',n:'件数',c:'prm',raw:true}]),
+FB('b_hash','hub_hash｜SHA256','',[P('path','ファイル','path','/var/log/auth.log')],[{s:'hub_hash',n:'ハッシュ',c:'cmd'},{s:'{{path}}',n:'ファイル',c:'prm'}]),
+FB('b_disk','hub_disk｜大きいフォルダー','',[P('path','場所','path','/var'),P('n','件数','num',15,{min:1,max:200})],[{s:'hub_disk',n:'フォルダー容量',c:'cmd'},{s:'{{path}}',n:'場所',c:'prm'},{s:'{{n}}',n:'件数',c:'prm',raw:true}]),
+FB('b_port','hub_port｜ポート疎通','',[P('host','宛先','host','example.com'),P('port','ポート','num',443,{min:1,max:65535})],[{s:'hub_port',n:'疎通確認',c:'cmd'},{s:'{{host}}',n:'宛先',c:'prm',raw:true},{s:'{{port}}',n:'ポート',c:'prm',raw:true}]),
+FB('b_cert','hub_cert｜証明書','',[P('host','宛先','host','example.com'),P('port','ポート','num',443,{min:1,max:65535})],[{s:'hub_cert',n:'証明書の確認',c:'cmd'},{s:'{{host}}',n:'宛先',c:'prm',raw:true},{s:'{{port}}',n:'ポート',c:'prm',raw:true}])
+];
+FL.forEach(function(x){F.push(x)});
+T.forEach(function(x){x.kind=x.kind||'tpl'});F.forEach(function(x){x.kind=x.kind||'fn'});
 // ---------- state ----------
 var cur=null,vals={},flags={},tab='tpl',gsel='すべて',pipe={src:0,sv:{},stages:[]},selTok=-1,confirmed=false,lastRes=null;
 function valid(p,raw){
   var v=raw==null?'':String(raw),r={ok:true,v:v,err:''};
   if(p.type==='num'){var n=Number(v);if(v===''||!isFinite(n)||Math.floor(n)!==n||n<p.min||n>p.max){r.ok=false;r.err=p.label+'は'+p.min+'〜'+p.max+'の整数にしてください';r.v=String(p.def)}else r.v=String(n)}
-  else if(p.type==='host'){if(v===''&&p.opt){r.v=''}else if(!/^[A-Za-z0-9._*:-]+$/.test(v)){r.ok=false;r.err=p.label+'は英数字と . _ - * : だけにしてください';r.v=String(p.def)}}
+  else if(p.type==='host'){if(v===''&&p.opt){r.v=''}else if(!/^[A-Za-z0-9._*:@+-]+$/.test(v)){r.ok=false;r.err=p.label+'は英数字と . _ - * : @ + だけにしてください';r.v=String(p.def)}}
   else if(p.type==='url'){if(!/^https?:\/\/[^\s'"`;|&<>]+$/.test(v)){r.ok=false;r.err='URLの形式が正しくありません（http:// か https:// で始め、空白や記号は使えません）';r.v=String(p.def)}}
   else if(p.type==='path'){if(v===''||/[\r\n\0'"`;|&<>$]/.test(v)){r.ok=false;r.err='場所に使えない文字があります（引用符・; | & < > $ など）';r.v=String(p.def)}}
   else if(p.type==='sel'){if((p.opts||[]).indexOf(v)<0){r.ok=false;r.v=String(p.def)}}
@@ -175,7 +235,7 @@ function render(){
   paintResult(build(cur))}
 function paintResult(b){
   var parts=b.parts.slice();
-  var wrap=$('wrapRec').checked;
+  var wrap=$('wrapRec').checked&&!(cur&&cur.noWrap);$('wrapRec').disabled=!!(cur&&cur.noWrap);
   var pre=[],post=[];
   var text=parts.map(function(x){return x.text}).join(' ').replace(/ \|/g,' |');
   if(wrap){
@@ -193,7 +253,7 @@ function paintResult(b){
     if(flags.whatif===false){needConfirm=true;
       w+='<div class="warn">変更を実行する形です。次を確認してください：対象は正しいか。承認者がいるか。元に戻す手順があるか。証拠のログを先に保存したか。</div><label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="confirmBox"'+(confirmed?' checked':'')+'> 確認しました</label>'}
     else w+='<div class="dim">予行です。-WhatIf を外すと実際に変更されます。</div>'}
-  w+=(cur.kind==='fn'?'<div class="dim">先に <code>. .\\scripts\\ps-toolkit.ps1</code> を読み込んでおきます。</div>':'');
+  w+=(cur.kind==='fn'?'<div class="dim">先に <code>. .\\scripts\\ps-toolkit.ps1</code> を読み込んでおきます。</div>':'')+(cur.kind==='bfn'?'<div class="dim">先に <code>. ./scripts/linux-toolkit.sh</code> を読み込んでおきます（bash）。</div>':'')+(cur.noWrap&&cur.kind!=='bfn'?'<div class="dim">このコマンドは画面で実行しません。コピーして、権限のある環境で使ってください。</div>':'');
   $('warnBox').innerHTML=w;
   $('copy').disabled=needConfirm&&!confirmed;
   $('copy').dataset.text=text.length?(wrap?[pre.map(function(x){return x.text}).join(' '),parts.map(function(x){return x.text}).join(' ').replace(/ \|/g,' |'),post[0].text].join(' '):text):''}
@@ -277,7 +337,7 @@ document.addEventListener('click',function(e){
     if(a==='down'&&i<pipe.stages.length-1){var y=pipe.stages[i];pipe.stages[i]=pipe.stages[i+1];pipe.stages[i+1]=y}
     paintPipe()}});
 document.addEventListener('keydown',function(e){if((e.key==='Enter'||e.key===' ')&&e.target.classList&&e.target.classList.contains('tk')){e.preventDefault();e.target.click()}});
-function onInput(e){var t=e.target;
+function onInput(e){var t=e.target;if(e.type==='change'&&t.tagName==='INPUT'&&t.type!=='checkbox')return;
   if(t.id==='wrapRec'){if(tab==='pipe')paintPipe();else render();return}
   if(t.id==='confirmBox'){confirmed=t.checked;paintResult(build(cur));return}
   if(t.id==='f_whatif'){flags.whatif=t.checked;confirmed=false;render();return}

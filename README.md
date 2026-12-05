@@ -130,6 +130,7 @@ AI-HUBはPWAとしてホーム画面／デスクトップに追加でき、教�
 - 応用編を追加しました。音声講義L65〜L72（コマンドの安全な使い方、Windows・Linux・ネットワーク・クラウド・開発基盤の調査、個人情報流出シナリオ、総合演習）と、連動するコマンド集 `docs/command-playbook.html`（`docs/COMMAND-PLAYBOOK-APPLIED.md` は同内容のテキスト版）、読み取り専用の証拠収集スクリプト `scripts/collect-evidence-readonly.ps1` です。
 - 講義の入れ替え運用を追加しました。`docs/LECTURE-LIFECYCLE.md`（手順）、`knowledge-packs/lecture-lifecycle.json`（講義ごとの状態と見直し期限）、`scripts/lecture-review.ps1`（見直しが必要な講義の一覧）、`scripts/lecture-retire.ps1`（古い講義の退避とMP3の削除）です。
 - コマンドの組み立て画面 `docs/command-builder.html`（項目を選ぶとPowerShellコマンドができ、各部分の意味が見られます。パイプラインの組み立てもできます）と、読み取り専用の関数集 `scripts/ps-toolkit.ps1`（`Hub-Help` で一覧）を追加しました。検索の対象に、コマンド集・関数・全講義も加わりました。
+- Linux用の関数集 `scripts/linux-toolkit.sh`（`hub_help` で一覧、読み取り専用）を追加しました。組み立て画面にLinuxとクラウド（AWS・Azure・Entra・Exchange Online）の項目も加わりました。クラウドの項目は実環境で未検証です。
 - 音声講義をL73〜L74の2本追加しました。エヌビディアのルービン世代の読み方（2026年12月時点）、大規模AIモデルの作り方と安全装置（公開情報の範囲）です。日本語と英語の台本があり、変化が速い分野のため見直し間隔は90日です。
 - 音声講義をL53〜L62の10本追加しました。個人情報の流出を題材に、初動、調査、法令上の報告、誤送信、ランサムウェア、委託先、二次被害、組織の対応、公表事例、総合演習を扱う実務編です。
 - 音声講義をL41〜L52の12本追加し、全52本になりました。L41〜L52ではルーティング、IPv6、クラウド接続、Microsoft 365管理、Entra ID、Intune、プロジェクト管理、アジャイル、データ分析、機械学習、IoT、総合ケースを扱います。
