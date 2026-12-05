@@ -1,4 +1,4 @@
-﻿# AI-HUB PowerShell toolkit: read-only investigation helpers.
+# AI-HUB PowerShell toolkit: read-only investigation helpers.
 # Load into the current session (dot-source):   . .\scripts\ps-toolkit.ps1
 # List the functions:                           Hub-Help
 # Compatible with Windows PowerShell 5.1. Nothing here changes system settings.
@@ -242,7 +242,7 @@ function Hub-CertExpiry {
       Issuer   = $cert.Issuer
       NotAfter = $cert.NotAfter
       DaysLeft = [int]($cert.NotAfter - (Get-Date)).TotalDays
-      DnsNames = (($cert.Extensions | Where-Object { $_.Oid.FriendlyName -eq 'Subject Alternative Name' } | ForEach-Object { $_.Format($false) }) -join '')
+      DnsNames = (($cert.Extensions | Where-Object { $_.Oid.Value -eq '2.5.29.17' } | ForEach-Object { $_.Format($false) }) -join '')
     }
   } catch { Write-Error ('Cannot read the certificate: ' + $_.Exception.Message) }
   finally { $client.Close() }
