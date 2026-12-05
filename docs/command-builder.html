@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>コマンド組み立て</title>
+<style>
+:root{--bg:#0f1117;--card:#181b24;--line:#2a2f3d;--tx:#e8eaf0;--dim:#8b92a5;--ac:#4c9aff;--ok:#34c38f;--ng:#f1556c;--gold:#f5b83d}
+@media (prefers-color-scheme:light){:root{--bg:#f2f6fc;--card:#fff;--line:#d5dfec;--tx:#17243a;--dim:#40536d;--ac:#075fc7;--ok:#087443;--ng:#b42335;--gold:#8a5200}}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.65 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif}
+main{max-width:900px;margin:0 auto;padding:16px}
+h1{font-size:1.3em;margin:.2em 0}h2{font-size:1.05em;margin:.8em 0 .3em}.dim{color:var(--dim)}
+a{color:var(--ac)}
+.tabs{display:flex;gap:6px;margin:10px 0;flex-wrap:wrap}
+.tab,.btn,.chip{padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--tx);font:inherit;font-size:14px;cursor:pointer}
+.tab.on,.chip.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.btn.pri{background:var(--ac);color:#fff;border-color:var(--ac)}.btn[disabled]{opacity:.45;cursor:not-allowed}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0}
+label{display:block;font-size:13px;color:var(--dim);margin:8px 0 2px}
+input[type=text],input[type=number],select{width:100%;box-sizing:border-box;padding:9px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.b{font-size:12px;padding:1px 8px;border-radius:99px;color:#fff}.b.r{background:var(--ok)}.b.w{background:var(--ng)}.b.f{background:var(--gold)}
+pre.out{margin:8px 0;padding:12px;background:var(--bg);border:1px solid var(--line);border-radius:8px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.9}
+.tk{padding:1px 3px;border-radius:4px;cursor:pointer;border-bottom:2px solid transparent}
+.tk.cmd{color:var(--ac);font-weight:700}.tk.prm{color:var(--gold)}.tk.val{color:var(--ok)}.tk.pipe{color:var(--dim)}
+.tk.sel{background:rgba(76,154,255,.25);border-bottom-color:var(--ac)}
+#note{min-height:2.6em;padding:8px 10px;border-left:3px solid var(--ac);margin:6px 0;font-size:14px}
+ol.ex{margin:6px 0;padding-left:1.4em;font-size:14px}ol.ex code{color:var(--ac)}
+.warn{color:var(--ng);font-size:13px;margin:6px 0}.err{color:var(--ng);font-size:13px}
+.stage{display:flex;gap:6px;flex-wrap:wrap;align-items:flex-end;padding:8px;border:1px dashed var(--line);border-radius:8px;margin:6px 0}
+.stage>div{flex:1 1 120px}.stage .sm{flex:0 0 auto}
+.hide{display:none}
+</style></head><body><main>
+<h1>🧩 コマンド組み立て</h1>
+<p class="dim">項目を選ぶと、PowerShellコマンドが組み立てられます。各部分をタップすると意味が出ます。<span class="b r">読取</span>は状態を見るだけ、<span class="b w">変更</span>は取り消しにくい操作です。この画面では、コマンドを実行しません。コピーして、権限のある環境で使ってください。内容は一般的な参考で、公式文書と社内手順を優先します。出力に個人情報が入ることがあります。</p>
+<div class="tabs"><button class="tab on" data-t="tpl">コマンド</button><button class="tab" data-t="fn">関数（ps-toolkit）</button><button class="tab" data-t="pipe">パイプライン組み立て</button></div>
+
+<section id="p-tpl"><div class="chips row" id="chipsTpl"></div><div id="listTpl"></div></section>
+<section id="p-fn" class="hide"><p class="dim">先に <code>. .\scripts\ps-toolkit.ps1</code> を読み込みます。関数は読み取り専用です。一覧は <code>Hub-Help</code>。</p><div id="listFn"></div></section>
+<section id="p-pipe" class="hide">
+  <div class="card"><b>1. 元になるデータ</b>
+    <select id="pSrc"></select>
+    <div id="pSrcParams"></div>
+    <b style="display:block;margin-top:10px">2. 加工を足す</b>
+    <div class="row" id="pAdd"></div>
+    <div id="pStages"></div>
+  </div>
+</section>
+
+<div class="card" id="resultCard">
+  <div class="row"><b id="rTitle">組み立て結果</b><span id="rBadge"></span></div>
+  <div class="dim" id="rDesc"></div>
+  <div id="rParams"></div>
+  <pre class="out" id="out" aria-live="polite"></pre>
+  <div id="note" class="dim">部分をタップすると、意味が表示されます。</div>
+  <div id="warnBox"></div>
+  <div class="row"><label style="display:flex;gap:6px;align-items:center;margin:0"><input type="checkbox" id="wrapRec"> 記録つきで実行する（Hub-Record で包む）</label></div>
+  <div class="row" style="margin-top:8px"><button class="btn pri" id="copy">コピー</button><span id="copied" class="dim"></span></div>
+  <h2>意味の一覧</h2><ol class="ex" id="ex"></ol>
+</div>
+<p class="dim"><a href="command-playbook.html">コマンド集（57件）</a> ／ <a href="../index.html">AI-HUBへ戻る</a></p>
+</main>
+<script>
+(function(){
+'use strict';
+var $=function(i){return document.getElementById(i)};
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function q1(s){return "'"+String(s).replace(/'/g,"''")+"'"}
+// ---------- templates ----------
+var P=function(k,label,type,def,o){o=o||{};o.k=k;o.label=label;o.type=type;o.def=def;return o};
+var T=[
+{g:'イベントログ',id:'fail4625',t:'失敗したログオンを数える',risk:'R',plat:'Windows（管理者）',d:'直近の失敗ログオン（4625）の件数。総当たりの疑いを見る。',params:[P('hours','何時間さかのぼる','num',24,{min:1,max:720})],parts:[
+ {s:'Get-WinEvent',n:'イベントログを読むコマンド',c:'cmd'},{s:'-FilterHashtable',n:'条件で絞り込む指定（速い）',c:'prm'},
+ {s:"@{LogName='Security'; Id=4625; StartTime=(Get-Date).AddHours(-{{hours}})}",n:'セキュリティログの4625（ログオン失敗）を、直近{{hours}}時間だけ',c:'val'},
+ {s:'|',n:'結果を次のコマンドへつなぐ',c:'pipe'},{s:'Measure-Object',n:'件数を数える',c:'cmd'}]},
+{g:'イベントログ',id:'ok4624',t:'成功したログオンを見る',risk:'R',plat:'Windows（管理者）',d:'成功ログオン（4624）の新しい順。普段と違う時間・場所を探す。',params:[P('hours','何時間さかのぼる','num',24,{min:1,max:720}),P('top','表示する件数','num',50,{min:1,max:1000})],parts:[
+ {s:'Get-WinEvent',n:'イベントログを読む',c:'cmd'},{s:'-FilterHashtable',n:'条件で絞り込む',c:'prm'},
+ {s:"@{LogName='Security'; Id=4624; StartTime=(Get-Date).AddHours(-{{hours}})}",n:'4624（ログオン成功）を直近{{hours}}時間',c:'val'},
+ {s:'|',n:'つなぐ',c:'pipe'},{s:'Select-Object',n:'必要な項目だけ取り出す',c:'cmd'},{s:'-First {{top}}',n:'先頭の{{top}}件だけ',c:'prm'},{s:'TimeCreated, Id',n:'時刻とイベント番号',c:'val'}]},
+{g:'イベントログ',id:'clr',t:'ログの消去記録を探す',risk:'R',plat:'Windows（管理者）',d:'セキュリティログの消去（1102）。出ていれば重大な兆候。',params:[P('n','最大件数','num',20,{min:1,max:500})],parts:[
+ {s:'Get-WinEvent',n:'イベントログを読む',c:'cmd'},{s:'-FilterHashtable',n:'条件で絞り込む',c:'prm'},{s:"@{LogName='Security'; Id=1102}",n:'セキュリティログの消去記録',c:'val'},
+ {s:'-MaxEvents {{n}}',n:'最大{{n}}件まで',c:'prm'},{s:'-ErrorAction SilentlyContinue',n:'該当なしのエラーを表示しない',c:'prm'}]},
+{g:'イベントログ',id:'svc7045',t:'新しく作られたサービスを探す',risk:'R',plat:'Windows（管理者）',d:'サービスのインストール（7045）。居座りの手口の確認。',params:[P('days','何日さかのぼる','num',7,{min:1,max:3650})],parts:[
+ {s:'Get-WinEvent',n:'イベントログを読む',c:'cmd'},{s:'-FilterHashtable',n:'条件で絞り込む',c:'prm'},
+ {s:"@{LogName='System'; Id=7045; StartTime=(Get-Date).AddDays(-{{days}})}",n:'システムログの7045（サービス追加）を直近{{days}}日',c:'val'}]},
+{g:'ネットワーク',id:'tnc',t:'ポートにつながるか',risk:'R',plat:'Windows',d:'宛先のポートに接続できるかを確認する。',params:[P('host','宛先（名前かアドレス）','host','example.com'),P('port','ポート番号','num',443,{min:1,max:65535})],parts:[
+ {s:'Test-NetConnection',n:'疎通を確認するコマンド',c:'cmd'},{s:'-ComputerName {{host}}',n:'宛先',c:'prm'},{s:'-Port {{port}}',n:'ポート',c:'prm'}]},
+{g:'ネットワーク',id:'dns',t:'名前解決（DNS）',risk:'R',plat:'Windows',d:'名前からアドレスが引けるか。社内と外部のDNSで答えを比べる。',params:[P('name','調べる名前','host','example.com'),P('server','DNSサーバー（空でも可）','host','',{opt:true})],parts:[
+ {s:'Resolve-DnsName',n:'名前解決のコマンド',c:'cmd'},{s:'-Name {{name}}',n:'調べる名前',c:'prm'},{s:'-Server {{server}}',n:'このDNSサーバーに問い合わせる',c:'prm',if:'server'}]},
+{g:'ネットワーク',id:'conn',t:'確立している通信',risk:'R',plat:'Windows',d:'外部への通信と、その持ち主のプロセス番号。',params:[],parts:[
+ {s:'Get-NetTCPConnection',n:'TCP接続の一覧',c:'cmd'},{s:'-State Established',n:'確立しているものだけ',c:'prm'},{s:'|',n:'つなぐ',c:'pipe'},
+ {s:'Sort-Object RemoteAddress',n:'相手のアドレス順に並べる',c:'cmd'},{s:'|',n:'つなぐ',c:'pipe'},{s:'Select-Object LocalPort, RemoteAddress, RemotePort, OwningProcess',n:'必要な項目だけ',c:'cmd'}]},
+{g:'ネットワーク',id:'head',t:'Webの応答を確認',risk:'R',plat:'Windows',d:'状態コードを見る（本文は取得しない）。',params:[P('url','URL','url','https://example.com/')],parts:[
+ {s:'Invoke-WebRequest',n:'Webへ要求を送る',c:'cmd'},{s:'-Uri {{url}}',n:'宛先のURL',c:'prm'},{s:'-Method Head',n:'ヘッダーだけ取得',c:'prm'},{s:'-UseBasicParsing',n:'古い環境でも動かす指定',c:'prm'},
+ {s:'|',n:'つなぐ',c:'pipe'},{s:'Select-Object StatusCode, StatusDescription',n:'状態コードと説明',c:'cmd'}]},
+{g:'ファイル',id:'recent',t:'最近変更されたファイル',risk:'R',plat:'Windows',d:'指定の場所で、直近に変更されたファイル。全体を探すと重いので、本番の時間帯は避ける。',params:[P('path','探す場所','path','C:\\Users\\Public'),P('hours','何時間以内','num',24,{min:1,max:8760})],parts:[
+ {s:'Get-ChildItem',n:'ファイルを列挙する',c:'cmd'},{s:'-LiteralPath {{path}}',n:'探す場所（記号をそのまま扱う）',c:'prm'},{s:'-Recurse -File -Force',n:'下の階層まで、ファイルだけ、隠しも含む',c:'prm'},{s:'-ErrorAction SilentlyContinue',n:'権限のない場所のエラーを出さない',c:'prm'},
+ {s:'|',n:'つなぐ',c:'pipe'},{s:'Where-Object { $_.LastWriteTime -gt (Get-Date).AddHours(-{{hours}}) }',n:'直近{{hours}}時間に更新されたものだけ',c:'cmd'},
+ {s:'|',n:'つなぐ',c:'pipe'},{s:'Select-Object FullName, Length, LastWriteTime',n:'場所・大きさ・更新時刻',c:'cmd'}]},
+{g:'ファイル',id:'hash',t:'ファイルのハッシュ',risk:'R',plat:'Windows',d:'SHA256。保全した証拠の改ざん確認に使う。',params:[P('path','ファイルの場所','path','C:\\evidence\\sample.log')],parts:[
+ {s:'Get-FileHash',n:'ハッシュを計算',c:'cmd'},{s:'-Algorithm SHA256',n:'方式',c:'prm'},{s:'-LiteralPath {{path}}',n:'対象のファイル',c:'prm'}]},
+{g:'プロセス・サービス',id:'svc',t:'サービスを状態で絞る',risk:'R',plat:'Windows',d:'動いている／止まっているサービスの一覧。',params:[P('status','状態','sel','Running',{opts:['Running','Stopped']})],parts:[
+ {s:'Get-Service',n:'サービスの一覧',c:'cmd'},{s:'|',n:'つなぐ',c:'pipe'},{s:'Where-Object { $_.Status -eq {{status}} }',n:'状態が{{status}}のものだけ',c:'cmd'},{s:'|',n:'つなぐ',c:'pipe'},{s:'Sort-Object Name',n:'名前順',c:'cmd'}]},
+{g:'プロセス・サービス',id:'task',t:'Microsoft以外の予定タスク',risk:'R',plat:'Windows',d:'居座りの確認。見覚えのないタスクを探す。',params:[],parts:[
+ {s:'Get-ScheduledTask',n:'予定タスクの一覧',c:'cmd'},{s:'|',n:'つなぐ',c:'pipe'},{s:"Where-Object { $_.TaskPath -notlike '\\Microsoft\\*' }",n:'Microsoft標準の場所のものを除く',c:'cmd'},{s:'|',n:'つなぐ',c:'pipe'},{s:'Select-Object TaskPath, TaskName, State',n:'場所・名前・状態',c:'cmd'}]},
+{g:'プロセス・サービス',id:'adm',t:'ローカル管理者グループの一覧',risk:'R',plat:'Windows',d:'見覚えのないアカウントが入っていないか。',params:[],parts:[{s:'Get-LocalGroupMember',n:'グループのメンバー一覧',c:'cmd'},{s:"-Group 'Administrators'",n:'管理者グループ',c:'prm'}]},
+{g:'変更を伴う',id:'stopsvc',t:'サービスを停止する',risk:'W',plat:'Windows（管理者）',d:'止めると業務に影響します。証拠ログを先に保存し、承認と戻す手順を決めてから。',params:[P('name','サービス名','host','Spooler')],whatif:true,parts:[
+ {s:'Stop-Service',n:'サービスを停止する（変更）',c:'cmd'},{s:'-Name {{name}}',n:'対象のサービス',c:'prm'}]},
+{g:'変更を伴う',id:'disuser',t:'ローカルユーザーを無効化する',risk:'W',plat:'Windows（管理者）',d:'削除ではなく無効化。証拠が残ります。',params:[P('name','ユーザー名','host','testuser')],whatif:true,parts:[
+ {s:'Disable-LocalUser',n:'ユーザーを無効にする（変更）',c:'cmd'},{s:'-Name {{name}}',n:'対象のユーザー',c:'prm'}]},
+{g:'変更を伴う',id:'disnet',t:'ネットワークアダプターを無効化する',risk:'W',plat:'Windows（管理者）',d:'隔離の手段。リモート接続中に実行すると、自分も切断されます。',params:[P('name','アダプター名','host','Ethernet')],whatif:true,parts:[
+ {s:'Disable-NetAdapter',n:'アダプターを無効にする（変更）',c:'cmd'},{s:'-Name {{name}}',n:'対象のアダプター',c:'prm'},{s:'-Confirm:$false',n:'確認の質問を出さない',c:'prm'}]}
+];
+var F=[
+{id:'f_fail',t:'Hub-FailedLogons｜失敗ログオンを送信元別に集計',risk:'R',d:'送信元とユーザーごとの失敗回数。',params:[P('hours','何時間さかのぼる','num',24,{min:1,max:720}),P('top','上位の件数','num',20,{min:1,max:500})],parts:[{s:'Hub-FailedLogons',n:'失敗ログオンを集計する関数',c:'cmd'},{s:'-Hours {{hours}}',n:'さかのぼる時間',c:'prm'},{s:'-Top {{top}}',n:'上位の件数',c:'prm'}]},
+{id:'f_ok',t:'Hub-SuccessLogons｜成功ログオン（種類で絞る）',risk:'R',d:'既定は3（ネットワーク）と10（リモートデスクトップ）。',params:[P('hours','何時間さかのぼる','num',24,{min:1,max:720}),P('lt','ログオンの種類','sel','3,10',{opts:['3,10','10','3','2','2,3,10']})],parts:[{s:'Hub-SuccessLogons',n:'成功ログオンの関数',c:'cmd'},{s:'-Hours {{hours}}',n:'さかのぼる時間',c:'prm'},{s:'-LogonType {{lt}}',n:'種類（3=ネットワーク、10=リモートデスクトップ）',c:'prm',raw:true}]},
+{id:'f_clr',t:'Hub-LogCleared｜ログ消去の記録',risk:'R',d:'1102と104。',params:[P('days','何日さかのぼる','num',30,{min:1,max:3650})],parts:[{s:'Hub-LogCleared',n:'ログ消去を探す関数',c:'cmd'},{s:'-Days {{days}}',n:'さかのぼる日数',c:'prm'}]},
+{id:'f_svc',t:'Hub-NewServices｜新しいサービス',risk:'R',d:'7045。',params:[P('days','何日さかのぼる','num',7,{min:1,max:3650})],parts:[{s:'Hub-NewServices',n:'新しいサービスを探す関数',c:'cmd'},{s:'-Days {{days}}',n:'さかのぼる日数',c:'prm'}]},
+{id:'f_per',t:'Hub-Persistence｜居座りの場所',risk:'R',d:'予定タスクとRunキー。',params:[],parts:[{s:'Hub-Persistence',n:'居座りの場所を一覧する関数',c:'cmd'}]},
+{id:'f_con',t:'Hub-Connections｜通信と持ち主のプロセス',risk:'R',d:'-Allで待ち受けなども含める。',params:[P('all','待ち受けも含める','flag',false)],parts:[{s:'Hub-Connections',n:'通信の一覧',c:'cmd'},{s:'-All',n:'待ち受けなども含める',c:'prm',if:'all'}]},
+{id:'f_tree',t:'Hub-ProcessTree｜親プロセスとコマンドライン',risk:'R',d:'名前で絞る（例：power*）。',params:[P('name','プロセス名（ワイルドカード可）','host','*')],parts:[{s:'Hub-ProcessTree',n:'プロセスの親子関係',c:'cmd'},{s:'-Name {{name}}',n:'名前の絞り込み',c:'prm'}]},
+{id:'f_adm',t:'Hub-LocalAdmins｜ローカル管理者',risk:'R',d:'',params:[],parts:[{s:'Hub-LocalAdmins',n:'管理者グループのメンバー',c:'cmd'}]},
+{id:'f_port',t:'Hub-PortCheck｜ポート疎通',risk:'R',d:'追加モジュール不要。',params:[P('host','宛先','host','example.com'),P('port','ポート','num',443,{min:1,max:65535})],parts:[{s:'Hub-PortCheck',n:'疎通確認の関数',c:'cmd'},{s:'-HostName {{host}}',n:'宛先',c:'prm'},{s:'-Port {{port}}',n:'ポート',c:'prm'}]},
+{id:'f_cert',t:'Hub-CertExpiry｜証明書の期限',risk:'R',d:'発行元・期限・残り日数。',params:[P('host','宛先','host','example.com'),P('port','ポート','num',443,{min:1,max:65535})],parts:[{s:'Hub-CertExpiry',n:'証明書を読む関数',c:'cmd'},{s:'-HostName {{host}}',n:'宛先',c:'prm'},{s:'-Port {{port}}',n:'ポート',c:'prm'}]},
+{id:'f_dns',t:'Hub-DnsCheck｜名前解決',risk:'R',d:'',params:[P('name','名前','host','example.com'),P('server','DNSサーバー（空でも可）','host','',{opt:true})],parts:[{s:'Hub-DnsCheck',n:'名前解決の関数',c:'cmd'},{s:'-Name {{name}}',n:'名前',c:'prm'},{s:'-Server {{server}}',n:'問い合わせ先DNS',c:'prm',if:'server'}]},
+{id:'f_rec',t:'Hub-RecentFiles｜最近変更されたファイル',risk:'R',d:'',params:[P('path','探す場所','path','C:\\Users\\Public'),P('hours','何時間以内','num',24,{min:1,max:8760}),P('top','件数','num',100,{min:1,max:5000})],parts:[{s:'Hub-RecentFiles',n:'最近のファイル',c:'cmd'},{s:'-Path {{path}}',n:'場所',c:'prm'},{s:'-Hours {{hours}}',n:'時間',c:'prm'},{s:'-Top {{top}}',n:'件数',c:'prm'}]},
+{id:'f_hash',t:'Hub-FileHash｜SHA256',risk:'R',d:'',params:[P('path','ファイル','path','C:\\evidence\\sample.log')],parts:[{s:'Hub-FileHash',n:'ハッシュの関数',c:'cmd'},{s:'-Path {{path}}',n:'ファイル',c:'prm'}]},
+{id:'f_disk',t:'Hub-DiskUsage｜大きいフォルダー',risk:'R',d:'',params:[P('path','場所','path','C:\\Users'),P('top','件数','num',15,{min:1,max:200})],parts:[{s:'Hub-DiskUsage',n:'フォルダー容量の関数',c:'cmd'},{s:'-Path {{path}}',n:'場所',c:'prm'},{s:'-Top {{top}}',n:'件数',c:'prm'}]}
+];
+T.forEach(function(x){x.kind='tpl'});F.forEach(function(x){x.kind='fn'});
+// ---------- state ----------
+var cur=null,vals={},flags={},tab='tpl',gsel='すべて',pipe={src:0,sv:{},stages:[]},selTok=-1,confirmed=false,lastRes=null;
+function valid(p,raw){
+  var v=raw==null?'':String(raw),r={ok:true,v:v,err:''};
+  if(p.type==='num'){var n=Number(v);if(v===''||!isFinite(n)||Math.floor(n)!==n||n<p.min||n>p.max){r.ok=false;r.err=p.label+'は'+p.min+'〜'+p.max+'の整数にしてください';r.v=String(p.def)}else r.v=String(n)}
+  else if(p.type==='host'){if(v===''&&p.opt){r.v=''}else if(!/^[A-Za-z0-9._*:-]+$/.test(v)){r.ok=false;r.err=p.label+'は英数字と . _ - * : だけにしてください';r.v=String(p.def)}}
+  else if(p.type==='url'){if(!/^https?:\/\/[^\s'"`;|&<>]+$/.test(v)){r.ok=false;r.err='URLの形式が正しくありません（http:// か https:// で始め、空白や記号は使えません）';r.v=String(p.def)}}
+  else if(p.type==='path'){if(v===''||/[\r\n\0'"`;|&<>$]/.test(v)){r.ok=false;r.err='場所に使えない文字があります（引用符・; | & < > $ など）';r.v=String(p.def)}}
+  else if(p.type==='sel'){if((p.opts||[]).indexOf(v)<0){r.ok=false;r.v=String(p.def)}}
+  return r}
+function fmt(p,v,raw){if(p.type==='num'||raw||(p.type==='sel'&&p.k==='lt'))return v;return q1(v)}
+function build(it){
+  var errs=[],pv={};
+  it.params.forEach(function(p){
+    if(p.type==='flag'){pv[p.k]=!!flags[p.k];return}
+    var r=valid(p,vals[p.k]);if(!r.ok)errs.push(r.err);pv[p.k]=r});
+  var out=[];
+  it.parts.forEach(function(pt){
+    if(pt.if){var pp=it.params.filter(function(x){return x.k===pt.if})[0];
+      if(pp.type==='flag'){if(!pv[pt.if])return}else if(!pv[pt.if]||pv[pt.if].v==='')return}
+    var rep=function(s,asNote){return s.replace(/\{\{(\w+)\}\}/g,function(_,k){var p=it.params.filter(function(x){return x.k===k})[0];if(!p)return '';var r=pv[k];var val=(r&&r.v!==undefined)?r.v:'';return asNote?val:fmt(p,val,pt.raw)})};
+    out.push({text:rep(pt.s,false),note:rep(pt.n||'',true),c:pt.c||'prm'})});
+  if(it.whatif&&flags.whatif!==false)out.push({text:'-WhatIf',note:'実行せず、何が起きるかだけ表示する（予行）',c:'prm'});
+  return{parts:out,errs:errs}}
+// ---------- render ----------
+function fieldHtml(p,idp){
+  var id=idp+p.k;
+  if(p.type==='flag')return '<label style="display:flex;gap:6px;align-items:center"><input type="checkbox" data-k="'+p.k+'" id="'+id+'"'+(flags[p.k]?' checked':'')+'> '+esc(p.label)+'</label>';
+  if(p.type==='sel')return '<label for="'+id+'">'+esc(p.label)+'</label><select data-k="'+p.k+'" id="'+id+'">'+p.opts.map(function(o){return '<option'+((vals[p.k]===o)?' selected':'')+'>'+esc(o)+'</option>'}).join('')+'</select>';
+  return '<label for="'+id+'">'+esc(p.label)+'</label><input type="'+(p.type==='num'?'number':'text')+'" data-k="'+p.k+'" id="'+id+'" value="'+esc(vals[p.k]==null?'':vals[p.k])+'" autocapitalize="off" autocomplete="off" spellcheck="false">'}
+function badge(r){return r==='W'?'<span class="b w">変更</span>':'<span class="b r">読取</span>'}
+function list(arr,box,gfilter){
+  box.innerHTML=arr.filter(function(x){return !gfilter||gfilter==='すべて'||x.g===gfilter}).map(function(x){
+    return '<div class="card"><div class="row">'+badge(x.risk)+'<b>'+esc(x.t)+'</b></div><div class="dim">'+esc(x.d||'')+'</div><button class="btn" data-id="'+x.id+'" style="margin-top:6px">この項目で組み立てる</button></div>'}).join('')}
+function pick(id){
+  cur=T.concat(F).filter(function(x){return x.id===id})[0];vals={};flags={};confirmed=false;selTok=-1;
+  cur.params.forEach(function(p){if(p.type==='flag')flags[p.k]=!!p.def;else vals[p.k]=String(p.def)});
+  if(cur.whatif)flags.whatif=true;
+  render();$('resultCard').scrollIntoView({behavior:'smooth',block:'start'})}
+function render(){
+  if(!cur){$('rTitle').textContent='組み立て結果';$('out').textContent='（上の一覧から項目を選んでください）';$('ex').innerHTML='';$('rParams').innerHTML='';$('rBadge').innerHTML='';$('rDesc').textContent='';$('warnBox').innerHTML='';$('copy').disabled=true;return}
+  $('rTitle').textContent=cur.t;$('rBadge').innerHTML=badge(cur.risk);$('rDesc').textContent=cur.d||'';
+  var h=cur.params.map(function(p){return '<div>'+fieldHtml(p,'f_')+'</div>'}).join('');
+  if(cur.whatif)h+='<label style="display:flex;gap:6px;align-items:center;margin-top:8px"><input type="checkbox" id="f_whatif"'+(flags.whatif!==false?' checked':'')+'> 予行（-WhatIf）にする</label>';
+  var act=document.activeElement&&document.activeElement.id,pos=null;
+  $('rParams').innerHTML=h;
+  if(act&&$(act)&&$(act).tagName==='INPUT'&&$(act).type!=='checkbox'){$(act).focus();try{var l=$(act).value.length;$(act).setSelectionRange(l,l)}catch(_){}}
+  paintResult(build(cur))}
+function paintResult(b){
+  var parts=b.parts.slice();
+  var wrap=$('wrapRec').checked;
+  var pre=[],post=[];
+  var text=parts.map(function(x){return x.text}).join(' ').replace(/ \|/g,' |');
+  if(wrap){
+    var nm=(cur&&cur.id||'cmd').replace(/[^A-Za-z0-9_-]/g,'-');
+    pre=[{text:'Hub-Record',note:'実行内容と出力を、時刻・ユーザーと一緒に保存する関数（ps-toolkit）',c:'cmd'},{text:'-Name '+nm,note:'記録の名前',c:'prm'},{text:'-Command {',note:'ここからが実際に実行する内容',c:'pipe'}];
+    post=[{text:'}',note:'実行内容の終わり',c:'pipe'}]}
+  var all=pre.concat(parts,post);lastRes=all;
+  $('out').innerHTML=all.map(function(x,i){return '<span class="tk '+x.c+(i===selTok?' sel':'')+'" data-i="'+i+'" tabindex="0">'+esc(x.text)+'</span>'}).join(' ');
+  $('ex').innerHTML=all.map(function(x){return '<li><code>'+esc(x.text)+'</code> ― '+esc(x.note)+'</li>'}).join('');
+  $('note').textContent=(selTok>=0&&all[selTok])?all[selTok].text+' ― '+all[selTok].note:'部分をタップすると、意味が表示されます。';
+  var w='';
+  b.errs.forEach(function(e){w+='<div class="err">⚠ '+esc(e)+'（既定値に置き換えています）</div>'});
+  var needConfirm=false;
+  if(cur.risk==='W'){
+    if(flags.whatif===false){needConfirm=true;
+      w+='<div class="warn">変更を実行する形です。次を確認してください：対象は正しいか。承認者がいるか。元に戻す手順があるか。証拠のログを先に保存したか。</div><label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="confirmBox"'+(confirmed?' checked':'')+'> 確認しました</label>'}
+    else w+='<div class="dim">予行です。-WhatIf を外すと実際に変更されます。</div>'}
+  w+=(cur.kind==='fn'?'<div class="dim">先に <code>. .\\scripts\\ps-toolkit.ps1</code> を読み込んでおきます。</div>':'');
+  $('warnBox').innerHTML=w;
+  $('copy').disabled=needConfirm&&!confirmed;
+  $('copy').dataset.text=text.length?(wrap?[pre.map(function(x){return x.text}).join(' '),parts.map(function(x){return x.text}).join(' ').replace(/ \|/g,' |'),post[0].text].join(' '):text):''}
+// ---------- pipeline ----------
+var SRC=[
+{n:'Get-Process',desc:'動いているプロセス',props:['Name','Id','CPU','WorkingSet','Path','StartTime'],params:[]},
+{n:'Get-Service',desc:'サービス',props:['Name','DisplayName','Status','StartType'],params:[]},
+{n:'Get-NetTCPConnection',desc:'TCP接続',props:['LocalAddress','LocalPort','RemoteAddress','RemotePort','State','OwningProcess'],params:[]},
+{n:'Get-ChildItem',desc:'ファイル一覧',props:['Name','FullName','Length','LastWriteTime','Extension'],params:[P('path','場所','path','C:\\Users\\Public')],flags:'-Recurse -File -Force -ErrorAction SilentlyContinue'},
+{n:'Get-ScheduledTask',desc:'予定タスク',props:['TaskName','TaskPath','State'],params:[]},
+{n:'Get-LocalUser',desc:'ローカルユーザー',props:['Name','Enabled','LastLogon','PasswordLastSet'],params:[]},
+{n:'Get-WinEvent',desc:'イベントログ',props:['TimeCreated','Id','ProviderName','LevelDisplayName','Message'],params:[P('log','ログ名','sel','System',{opts:['System','Application','Security']}),P('max','最大件数','num',200,{min:1,max:5000})],flags:'-ErrorAction SilentlyContinue'}
+];
+var OPS=['-eq','-ne','-gt','-lt','-ge','-le','-like','-match'];
+var STG=[{k:'where',t:'絞り込む（Where-Object）'},{k:'sort',t:'並べ替え（Sort-Object）'},{k:'select',t:'項目を選ぶ（Select-Object）'},{k:'group',t:'数える（Group-Object）'},{k:'table',t:'表で見る（Format-Table）'},{k:'csv',t:'CSVに保存（Export-Csv）'}];
+function srcProps(){return SRC[pipe.src].props}
+function stageHtml(s,i){
+  var pr=srcProps(),opt=function(sel){return pr.map(function(x){return '<option'+(x===sel?' selected':'')+'>'+x+'</option>'}).join('')};
+  var h='<div class="stage" data-i="'+i+'"><div class="sm"><b>'+(i+1)+'</b></div>';
+  if(s.k==='where')h+='<div><label>項目</label><select data-f="prop">'+opt(s.prop)+'</select></div><div class="sm"><label>条件</label><select data-f="op">'+OPS.map(function(o){return '<option'+(o===s.op?' selected':'')+'>'+o+'</option>'}).join('')+'</select></div><div><label>値</label><input type="text" data-f="val" value="'+esc(s.val||'')+'"></div>';
+  if(s.k==='sort')h+='<div><label>項目</label><select data-f="prop">'+opt(s.prop)+'</select></div><div class="sm"><label style="display:flex;gap:4px;align-items:center"><input type="checkbox" data-f="desc"'+(s.desc?' checked':'')+'>大きい順</label></div>';
+  if(s.k==='select')h+='<div><label>項目（空白で区切る）</label><input type="text" data-f="props" value="'+esc(s.props||'')+'" placeholder="'+esc(pr.slice(0,3).join(' '))+'"></div><div class="sm"><label>先頭から</label><input type="number" data-f="first" value="'+esc(s.first||'')+'" style="width:80px" placeholder="件数"></div>';
+  if(s.k==='group')h+='<div><label>項目</label><select data-f="prop">'+opt(s.prop)+'</select></div>';
+  if(s.k==='table')h+='<div class="dim">列を自動調整して表示します。</div>';
+  if(s.k==='csv')h+='<div><label>保存先（新しいファイルが作られます）</label><input type="text" data-f="path" value="'+esc(s.path||'')+'"></div>';
+  h+='<div class="sm"><button class="btn" data-a="up">↑</button> <button class="btn" data-a="down">↓</button> <button class="btn" data-a="del">削除</button></div></div>';return h}
+function pq(v){return /^-?\d+(\.\d+)?$/.test(v)?v:q1(v)}
+function pipeBuild(){
+  var S=SRC[pipe.src],errs=[],parts=[];
+  parts.push({text:S.n,note:S.desc+'を取得する',c:'cmd'});
+  S.params.forEach(function(p){var r=valid(p,pipe.sv[p.k]==null?String(p.def):pipe.sv[p.k]);if(!r.ok)errs.push(r.err);
+    if(p.k==='path')parts.push({text:'-LiteralPath '+q1(r.v),note:'探す場所',c:'prm'});
+    if(p.k==='log')parts.push({text:'-LogName '+q1(r.v),note:'ログの種類',c:'prm'});
+    if(p.k==='max')parts.push({text:'-MaxEvents '+r.v,note:'最大件数',c:'prm'})});
+  if(S.flags)parts.push({text:S.flags,note:'下の階層まで／エラー表示の抑制など',c:'prm'});
+  var hasFile=false;
+  pipe.stages.forEach(function(s){
+    parts.push({text:'|',note:'結果を次へつなぐ',c:'pipe'});
+    if(s.k==='where'){var v=s.val==null?'':String(s.val);if(v===''){errs.push('「絞り込む」の値が空です');v='0'}
+      if(/[\r\n\0]/.test(v)){errs.push('値に改行は使えません');v='0'}
+      parts.push({text:'Where-Object { $_.'+s.prop+' '+s.op+' '+pq(v)+' }',note:s.prop+' が '+s.op+' '+v+' のものだけ残す',c:'cmd'})}
+    if(s.k==='sort')parts.push({text:'Sort-Object '+s.prop+(s.desc?' -Descending':''),note:s.prop+'で並べ替え'+(s.desc?'（大きい順）':'（小さい順）'),c:'cmd'});
+    if(s.k==='select'){var pr=(s.props||'').trim().split(/\s+/).filter(Boolean),bad=pr.filter(function(x){return !/^[A-Za-z0-9_]+$/.test(x)});
+      if(bad.length){errs.push('項目名は英数字と _ だけです');pr=[]}
+      var f=s.first?Number(s.first):0;if(s.first&&(!isFinite(f)||f<1||Math.floor(f)!==f)){errs.push('先頭からの件数は1以上の整数にしてください');f=0}
+      var tx='Select-Object'+(pr.length?' '+pr.join(', '):'')+(f?' -First '+f:'');if(tx==='Select-Object')tx='Select-Object *';
+      parts.push({text:tx,note:'必要な項目だけ取り出す'+(f?'（先頭'+f+'件）':''),c:'cmd'})}
+    if(s.k==='group')parts.push({text:'Group-Object '+s.prop+' | Sort-Object Count -Descending',note:s.prop+'ごとの件数を、多い順に',c:'cmd'});
+    if(s.k==='table')parts.push({text:'Format-Table -AutoSize',note:'表で見やすく表示（最後に置く）',c:'cmd'});
+    if(s.k==='csv'){hasFile=true;var pp=(s.path||'').trim();if(!pp||/[\r\n\0'"`;|&<>$]/.test(pp)){errs.push('CSVの保存先が空か、使えない文字があります');pp='C:\\hub-records\\out.csv'}
+      parts.push({text:'Export-Csv -LiteralPath '+q1(pp)+' -NoTypeInformation -Encoding UTF8',note:'CSVファイルを書き出す（新しいファイルが作られます）',c:'cmd'})}});
+  return{parts:parts,errs:errs,hasFile:hasFile}}
+function paintPipe(){
+  var S=SRC[pipe.src];
+  $('pSrcParams').innerHTML=S.params.map(function(p){var v=pipe.sv[p.k]==null?String(p.def):pipe.sv[p.k];return '<div>'+(p.type==='sel'?'<label>'+esc(p.label)+'</label><select data-sk="'+p.k+'">'+p.opts.map(function(o){return '<option'+(o===v?' selected':'')+'>'+o+'</option>'}).join('')+'</select>':'<label>'+esc(p.label)+'</label><input type="'+(p.type==='num'?'number':'text')+'" data-sk="'+p.k+'" value="'+esc(v)+'" autocapitalize="off" spellcheck="false">')+'</div>'}).join('');
+  $('pStages').innerHTML=pipe.stages.map(stageHtml).join('');
+  var b=pipeBuild();cur={id:'pipeline',t:'パイプライン：'+S.n,risk:b.hasFile?'W':'R',d:b.hasFile?'CSVを書き出します（ファイルが作られる以外の変更はありません）。':'表示するだけです。',params:[],parts:b.parts,kind:'pipe'};
+  flags={};confirmed=true;
+  $('rTitle').textContent=cur.t;$('rBadge').innerHTML=b.hasFile?'<span class="b f">ファイル作成</span>':badge('R');$('rDesc').textContent=cur.d;$('rParams').innerHTML='';
+  paintResult({parts:b.parts,errs:b.errs});
+  if(b.hasFile)$('warnBox').insertAdjacentHTML('beforeend','<div class="warn">CSVには個人情報が含まれることがあります。保存先の権限を確認してください。</div>')}
+function newStage(k){var pr=srcProps();var s={k:k,prop:pr[0],op:'-eq',val:'',desc:true,props:'',first:'',path:''};return s}
+// ---------- events ----------
+function setTab(t){tab=t;['tpl','fn','pipe'].forEach(function(x){$('p-'+x).classList.toggle('hide',x!==t)});
+  [].forEach.call(document.querySelectorAll('.tab'),function(b){b.classList.toggle('on',b.getAttribute('data-t')===t)});
+  selTok=-1;if(t==='pipe'){paintPipe()}else{cur=null;render()}}
+document.addEventListener('click',function(e){
+  var t=e.target;
+  if(t.classList.contains('tab')){setTab(t.getAttribute('data-t'));return}
+  if(t.classList.contains('chip')&&t.parentNode.id==='chipsTpl'){gsel=t.getAttribute('data-g');paintChips();list(T,$('listTpl'),gsel);return}
+  if(t.tagName==='BUTTON'&&t.getAttribute('data-id')){pick(t.getAttribute('data-id'));return}
+  if(t.classList.contains('tk')){selTok=Number(t.getAttribute('data-i'));paintResult(tab==='pipe'?pipeBuild():build(cur));return}
+  if(t.id==='copy'){var tx=$('copy').dataset.text||'';
+    var done=function(){$('copied').textContent='コピーしました';setTimeout(function(){$('copied').textContent=''},1500)};
+    var fb=function(){var a=document.createElement('textarea');a.value=tx;document.body.appendChild(a);a.select();try{document.execCommand('copy');done()}catch(_){$('copied').textContent='選択して手動でコピーしてください'}document.body.removeChild(a)};
+    try{if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(tx).then(done,fb);else fb()}catch(_){fb()}return}
+  if(t.getAttribute('data-add')){pipe.stages.push(newStage(t.getAttribute('data-add')));paintPipe();return}
+  var a=t.getAttribute('data-a');if(a&&t.closest('.stage')){var i=Number(t.closest('.stage').getAttribute('data-i'));
+    if(a==='del')pipe.stages.splice(i,1);
+    if(a==='up'&&i>0){var x=pipe.stages[i];pipe.stages[i]=pipe.stages[i-1];pipe.stages[i-1]=x}
+    if(a==='down'&&i<pipe.stages.length-1){var y=pipe.stages[i];pipe.stages[i]=pipe.stages[i+1];pipe.stages[i+1]=y}
+    paintPipe()}});
+document.addEventListener('keydown',function(e){if((e.key==='Enter'||e.key===' ')&&e.target.classList&&e.target.classList.contains('tk')){e.preventDefault();e.target.click()}});
+function onInput(e){var t=e.target;
+  if(t.id==='wrapRec'){if(tab==='pipe')paintPipe();else render();return}
+  if(t.id==='confirmBox'){confirmed=t.checked;paintResult(build(cur));return}
+  if(t.id==='f_whatif'){flags.whatif=t.checked;confirmed=false;render();return}
+  if(t.id==='pSrc'){pipe.src=Number(t.value);pipe.sv={};pipe.stages=[];paintPipe();return}
+  var k=t.getAttribute('data-k');if(k&&cur){if(t.type==='checkbox')flags[k]=t.checked;else vals[k]=t.value;selTok=-1;render();return}
+  var sk=t.getAttribute('data-sk');if(sk){pipe.sv[sk]=t.value;var b=pipeBuild();cur.parts=b.parts;paintResult({parts:b.parts,errs:b.errs});return}
+  var f=t.getAttribute('data-f');if(f){var st=t.closest('.stage');if(!st)return;var i=Number(st.getAttribute('data-i'));if(!pipe.stages[i])return;pipe.stages[i][f]=(t.type==='checkbox')?t.checked:t.value;
+    var bb=pipeBuild();cur.parts=bb.parts;cur.risk=bb.hasFile?'W':'R';$('rBadge').innerHTML=bb.hasFile?'<span class="b f">ファイル作成</span>':badge('R');paintResult({parts:bb.parts,errs:bb.errs});
+    if(f==='prop'||f==='op')return}}
+document.addEventListener('input',onInput);document.addEventListener('change',onInput);
+function paintChips(){var gs=['すべて'];T.forEach(function(x){if(gs.indexOf(x.g)<0)gs.push(x.g)});
+  $('chipsTpl').innerHTML=gs.map(function(g){return '<button class="chip'+(g===gsel?' on':'')+'" data-g="'+esc(g)+'">'+esc(g)+'</button>'}).join('')}
+// init
+paintChips();list(T,$('listTpl'),'すべて');list(F,$('listFn'),'すべて');
+$('pSrc').innerHTML=SRC.map(function(s,i){return '<option value="'+i+'">'+s.n+'｜'+s.desc+'</option>'}).join('');
+$('pAdd').innerHTML=STG.map(function(s){return '<button class="btn" data-add="'+s.k+'">＋ '+s.t+'</button>'}).join('');
+render();
+// test hook (read-only)
+window.__hub={T:T,F:F,SRC:SRC,pick:pick,build:function(){return lastRes&&lastRes.map(function(x){return x.text}).join(' ')},copyText:function(){return $('copy').dataset.text}};
+})();
+</script></body></html>

@@ -1,5 +1,5 @@
 /* AI-HUB offline-first service worker */
-const CACHE_NAME = 'ai-hub-offline-v18';
+const CACHE_NAME = 'ai-hub-offline-v19';
 const APP_FILES = [
   './',
   './index.html',
@@ -18,7 +18,8 @@ const APP_FILES = [
   './docs/POWERSHELL-PRACTICAL-MASTER.md',
   './docs/WORKFLOW-PRACTICAL-PLAYBOOK.md',
   './docs/command-playbook.html',
-  './docs/COMMAND-PLAYBOOK-APPLIED.md'
+  './docs/COMMAND-PLAYBOOK-APPLIED.md',
+  './docs/command-builder.html'
 ];
 const APP_BASE = new URL('./', self.registration.scope);
 
