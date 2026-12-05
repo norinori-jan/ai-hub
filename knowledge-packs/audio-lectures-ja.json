@@ -1,5 +1,5 @@
 {
-  "version": 7,
+  "version": 8,
   "language": "ja-JP",
   "title": "AI-HUB 音声講義コース",
   "description": "基礎・中級・応用・総合演習を段階的に学ぶ日本語講義。64講義を収録。新規講義の音声はMP3形式で作成します。",
@@ -868,6 +868,115 @@
       ],
       "script": "防御は、すべてを一度にはできません。効果が大きく、今日から着手できるものから、順番に進めます。ここでは、優先順位の高い十項目を、整理します。\n\n一つ目は、外部に公開している機器の、更新と整理です。ブイピーエヌ、ファイアウォール、リモート接続の機器について、一覧と更新状況を作ります。使っていない公開サービスは、止めます。公表された事例でも、更新されていない機器からの侵入が、繰り返し報告されています。\n\n二つ目は、多要素認証です。管理者、メール、ブイピーエヌ、クラウドから始め、全員に広げます。パスワードの使い回しは、禁止します。\n\n三つ目は、権限を絞ることです。管理者のアカウントを減らし、普段の作業は、一般の権限で行います。退職や異動のときは、アカウントを確実に整理します。\n\n四つ目は、バックアップです。本番のネットワークから隔離した世代を持ち、実際に復元できるかを、定期的に試します。戻せないバックアップは、バックアップではありません。\n\n五つ目は、ログの保存です。流出が起きたとき、調べられるかどうかは、平時の記録で決まります。保存期間を確認し、重要なログは、別の場所にも保管します。\n\n六つ目は、委託先の管理です。契約に、取り扱いの規則、再委託の承認、事故の連絡の期限を書き、守られているかを、確認します。\n\n七つ目は、メールと支払いの、確認手順です。振込先の変更は、メールだけで受けず、別の手段で確認します。\n\n八つ目は、人の教育と、報告しやすい文化です。怪しいメールを開いてしまった人が、すぐに言える環境が、被害を小さくします。\n\n九つ目は、人工知能の利用ルールです。個人情報や機密を、外部のサービスに入力しない決まりと、使ってよい道具の範囲を、定めます。\n\n十番目は、訓練です。夜間に連絡が来た想定で、年に一度でも、実際に動いてみます。連絡網、判断、記録、報告の流れが、動くかを確かめます。\n\nまず今日、三つを紙に書き出してください。外部公開の機器の一覧。多要素認証が未設定のアカウント。そして、バックアップが戻せるかどうか。それだけで、現実の穴が、見えてきます。",
       "scriptEn": "You cannot do all of defense at once. Start with what has the biggest effect and can begin today. Here are ten priority items.\n\nFirst, update and tidy the devices exposed to the internet. Make a list of VPN, firewall, and remote-access equipment with their update status. Stop services you no longer use. In public cases, break-ins through devices that were not updated are reported again and again.\n\nSecond, multi-factor authentication. Start with administrators, email, VPN, and the cloud, then extend it to everyone. Ban password reuse.\n\nThird, narrow privileges. Reduce administrator accounts and do daily work with ordinary privileges. When people leave or move, clean up their accounts without fail.\n\nFourth, backups. Keep generations isolated from the production network, and test regularly that you can really restore. A backup that cannot be restored is not a backup.\n\nFifth, keep logs. Whether you can investigate a leak depends on records made in normal times. Check retention periods, and store important logs in another place as well.\n\nSixth, manage contractors. Write handling rules, approval of subcontracting, and the deadline for reporting incidents into the contract, and check that they are followed.\n\nSeventh, confirmation steps for email and payment. Never accept a change of payment destination by email alone. Confirm it by another means.\n\nEighth, education and a culture where people can report easily. An environment where someone who opened a suspicious email can say so right away keeps damage small.\n\nNinth, rules for using AI. Set a rule against entering personal or confidential information into outside services, and define the range of tools that may be used.\n\nTenth, drills. Imagine a call at night, and actually run through it, even once a year. Check that the contact chain, judgment, records, and reporting really work.\n\nToday, write three things on paper: the list of internet-facing devices, the accounts without multi-factor authentication, and whether your backups can be restored. Just that will make the real holes visible."
+    },
+    {
+      "id": "L65",
+      "level": "応用",
+      "title": "コマンド応用｜安全な使い方の原則と、読み取り専用の考え方",
+      "minutes": 12,
+      "domains": [
+        "OP",
+        "SC",
+        "SV"
+      ],
+      "script": "コマンドは、強力な道具です。そして、実際の障害や流出の現場では、一つの間違いが、証拠を消したり、被害を広げたりします。ここでは、コマンドを使う前の、原則を学びます。この応用編の講義は、画面のコマンド集と、対応しています。コマンド集では、各コマンドに、読み取り専用か、変更ありかが、示されています。\n\n原則の一つ目は、まず、読み取り専用で調べることです。状態を見るだけのコマンドは、調査の最初に使います。見るだけなら、証拠を壊しません。\n\n二つ目は、変更を伴うコマンドの前に、三つを決めることです。対象、承認者、そして、元に戻す手順です。アカウントの無効化、サービスの停止、ネットワークの切断などは、取り消しにくい操作です。第十講の変更管理を、思い出してください。\n\n三つ目は、実行した内容を、記録することです。いつ、誰が、どの端末で、何を実行し、結果がどうだったか。貼り付けた結果は、そのまま保存します。記録のない調査は、あとで説明できません。\n\n四つ目は、コマンドの意味が分からないまま、実行しないことです。インターネットで見つけた、一行の命令を、そのまま貼るのは危険です。何を読み、何を書き換えるのかを、確認します。\n\n五つ目は、出力に個人情報が含まれることを、意識することです。結果を、チャットや個人のメモに貼らないでください。保存先の権限も、制限します。第五十三講の初動の注意と、同じ考え方です。\n\n最後に、コマンドは、答えを教えてくれません。出力を読み、事実と推測を分け、次の問いを立てるのは、人です。",
+      "scriptEn": "Commands are powerful tools. In real incidents and leaks, one mistake can destroy evidence or widen the damage. In this lecture we learn the principles to follow before using commands. The lectures in this advanced series match the command playbook on screen. In the playbook, every command is labeled as either read-only or changing.\n\nFirst principle: investigate read-only first. Commands that only look at the state are the ones to use at the start. Looking does not damage evidence.\n\nSecond: before a command that changes something, decide three things: the target, the approver, and the way to undo it. Disabling an account, stopping a service, or cutting a network are hard to reverse. Remember change management in lecture ten.\n\nThird: record what you ran. When, who, on which machine, what command, and what the result was. Keep the pasted output as it is. An investigation with no record cannot be explained later.\n\nFourth: do not run a command you do not understand. Pasting a one-line command found on the internet is dangerous. Check what it reads and what it rewrites.\n\nFifth: remember that output can contain personal information. Do not paste results into chats or personal notes, and restrict the permissions of where you save them. This is the same idea as the cautions in the first-hour lecture, number fifty-three.\n\nFinally, commands do not give you the answer. Reading the output, separating facts from guesses, and asking the next question is the human's job."
+    },
+    {
+      "id": "L66",
+      "level": "応用",
+      "title": "コマンド応用｜Windowsの調査：ログ・プロセス・通信・自動起動",
+      "minutes": 14,
+      "domains": [
+        "SV",
+        "SC",
+        "OP"
+      ],
+      "script": "Windowsの調査は、四つの視点で進めます。ログ、プロセス、通信、そして、居座りの仕組みです。コマンド集の、Windowsの調査の節と、あわせて使ってください。\n\nまず、ログです。セキュリティログで、ログオンの失敗と成功を見ます。失敗が、同じ送信元から大量に出ていれば、総当たりの疑いがあります。成功したログオンでは、種類に注目します。リモートからのログオンが、普段と違う時間に、出ていないかを見ます。第二十一講の、イベントログと、同じ考え方です。\n\n特に重要なのは、ログの消去です。セキュリティログの消去は、番号千百二、システムログの消去は、番号百四として記録されます。これが出ていれば、重大な兆候です。ただし、ログの確認には、管理者権限が必要です。\n\n次に、プロセスと通信です。確立している通信と、その持ち主のプロセスを、並べて見ます。見覚えのない外部への通信が、見覚えのないプロセスから出ていれば、確認の対象です。\n\n三つ目は、居座りの仕組みです。新しく作られたサービス、予定タスク、ログオン時の自動実行の登録を、確認します。攻撃者は、再起動しても、戻ってこられるように、こうした場所を使います。第五十七講の、ランサムウェアの回と、つながります。\n\n最後に、バックアップの手がかりです。シャドウコピーが残っているかを見ます。消されていれば、復旧の手がかりが、減ります。\n\n見るだけのコマンドで、事実を集め、時刻をそろえて、重ねてください。そして、見つけたものは、消さずに、記録します。",
+      "scriptEn": "Windows investigation proceeds from four viewpoints: logs, processes, connections, and persistence. Use this together with the Windows investigation section of the command playbook.\n\nFirst, logs. In the Security log, look at failed and successful logons. If failures come in large numbers from the same source, suspect a brute-force attempt. For successful logons, pay attention to the logon type. Look for remote logons at unusual times. This is the same idea as lecture twenty-one on event logs.\n\nParticularly important is log clearing. Clearing the Security log is recorded as event 1102, and clearing the System log as event 104. If they appear, it is a serious sign. Note that checking the Security log requires administrator rights.\n\nNext, processes and connections. Line up the established connections with the processes that own them. A connection to an unfamiliar outside address from an unfamiliar process is something to check.\n\nThird, persistence. Check newly created services, scheduled tasks, and logon auto-run entries. Attackers use these places to come back even after a reboot. This connects to the ransomware lecture, number fifty-seven.\n\nFinally, clues for recovery. Check whether shadow copies remain. If they were deleted, the clues for recovery are fewer.\n\nCollect facts with read-only commands, align the times, and overlay them. And record what you find without deleting it."
+    },
+    {
+      "id": "L67",
+      "level": "応用",
+      "title": "コマンド応用｜Linuxの調査：履歴・通信・プロセス・変更されたファイル",
+      "minutes": 13,
+      "domains": [
+        "SV",
+        "SC",
+        "OP"
+      ],
+      "script": "Linuxの調査も、考え方は同じです。誰が、いつ、どこから入り、何を動かし、何を変えたのか。この順に、事実を集めます。コマンド集の、Linuxの調査の節を、開いてください。\n\nまず、ログイン履歴です。最後のログインの一覧と、いまログインしている人を見ます。見覚えのない時間や、送信元があれば、メモします。\n\n次に、認証のログです。失敗したパスワードの記録を、送信元ごとに数えると、総当たりの試行が、見えてきます。ただし、ログの場所は、配布元によって違います。認証ログの名前や、サービス名が違うことを、知っておいてください。第二十三講の、Linux実務の内容です。\n\n三つ目は、通信とプロセスです。待ち受けているポートと、外部との通信を、プロセスの名前つきで見ます。想定外のポートで待ち受けていたり、見覚えのない外部と通信していたりしたら、要確認です。プロセスは、親子関係で見ます。不審なプロセスの、親が何かで、起動の経緯が見えてきます。\n\n四つ目は、居座りです。定期実行の設定を確認します。\n\n五つ目は、変更されたファイルです。直近一日に変更されたファイルを探すと、大量の暗号化や、持ち出しの準備が、見つかることがあります。ただし、全体を探すので、負荷がかかります。本番の時間帯には、注意してください。\n\nこれらはすべて、読み取りのコマンドです。それでも、実行結果には、個人情報が含まれ得ます。保存先の権限を、確認してください。",
+      "scriptEn": "Linux investigation uses the same way of thinking. Who came in, when, from where, what they ran, and what they changed. Collect facts in that order. Open the Linux investigation section of the command playbook.\n\nFirst, login history. Look at the list of recent logins and who is logged in now. Note any unfamiliar times or sources.\n\nNext, authentication logs. Counting failed password records by source reveals brute-force attempts. But the location of the log depends on the distribution. Know that the name of the authentication log and the service name can differ. This is the content of lecture twenty-three on practical Linux.\n\nThird, connections and processes. Look at listening ports and outside connections along with process names. A port listening unexpectedly, or a connection to an unfamiliar outside host, needs checking. View processes by their parent-child relationship. The parent of a suspicious process shows how it was started.\n\nFourth, persistence. Check the scheduled-execution settings.\n\nFifth, changed files. Searching for files changed in the last day can reveal mass encryption or preparation for exfiltration. But it searches everything and puts load on the system. Be careful during production hours.\n\nAll of these are read-only commands. Even so, the results can contain personal information. Check the permissions of where you save them."
+    },
+    {
+      "id": "L68",
+      "level": "応用",
+      "title": "コマンド応用｜ネットワークと証明書の切り分け",
+      "minutes": 13,
+      "domains": [
+        "NW",
+        "SV",
+        "SC"
+      ],
+      "script": "通信の問題は、感覚で探さず、事実を一つずつ確認します。コマンド集の、ネットワークの節を、順に使います。\n\nまず、名前解決です。名前から、アドレスが引けるかを、確認します。社内のDNSと、外部のDNSで、答えが違えば、DNSの設定が原因です。第十三講の内容です。\n\n次に、疎通です。宛先のポートに、つながるかを確認します。つながらなければ、経路かファイアウォールです。ここで、行きの経路だけでなく、帰りの経路も確認することを、忘れないでください。第四十一講のルーティングの内容です。\n\n経路は、経路表と、途中の経路の追跡で見ます。IPv6の場合も、同じ要領です。ただし、制御用の通信を止めていないかも、確認します。第四十二講の内容です。\n\n三つ目は、証明書です。ウェブのつながりで、エラーが出るときは、証明書の期限、名前の一致、中間証明書の不足を、確認します。コマンドで、期限と発行元を表示できます。第十六講の内容です。\n\n四つ目は、応答の確認です。状態コードと、応答時間を見ます。遅いときは、どの段階で時間がかかっているかを、分けて考えます。\n\nクラウドとの接続では、ブイピーエヌの状態、経路、名前の転送、ファイアウォールの順に、確認します。第四十三講の内容です。\n\n切り分けの鉄則は、一度に一つだけ変えること、そして、変える前の状態を記録することです。",
+      "scriptEn": "Do not look for network problems by feel. Confirm facts one at a time. Use the network section of the command playbook in order.\n\nFirst, name resolution. Check whether a name resolves to an address. If the internal DNS and an external DNS give different answers, the DNS settings are the cause. This is the content of lecture thirteen.\n\nNext, reachability. Check whether the destination port can be reached. If not, it is the route or the firewall. Here, do not forget to check the return path as well as the outbound path. This is routing, lecture forty-one.\n\nLook at routes with the routing table and a trace of the path. For IPv6 the approach is the same. But also check that you are not blocking the control traffic. This is lecture forty-two.\n\nThird, certificates. When a web connection shows an error, check the certificate's expiry, name match, and missing intermediate certificates. A command can display the expiry and the issuer. This is lecture sixteen.\n\nFourth, check the response. Look at the status code and the response time. When it is slow, think about which stage takes the time.\n\nFor cloud connections, check in this order: VPN status, routes, name forwarding, and the firewall. This is lecture forty-three.\n\nThe golden rule of isolation is to change one thing at a time, and to record the state before changing it."
+    },
+    {
+      "id": "L69",
+      "level": "応用",
+      "title": "コマンド応用｜クラウドとMicrosoft 365の調査",
+      "minutes": 14,
+      "domains": [
+        "AD",
+        "SC",
+        "OP"
+      ],
+      "script": "クラウドとマイクロソフト三六五の調査では、画面のログと、コマンドや問い合わせ言語を、組み合わせます。コマンド集の、アクティブディレクトリとクラウドの節を、開いてください。\n\nまず、サインインです。クラウドの認証基盤で、失敗したサインインを、ユーザーと送信元ごとに集計します。特定の人や、特定の場所に、集中していれば、攻撃の疑いがあります。ケーキューエルという問い合わせ言語で、簡単に集計できます。第四十五講の内容です。\n\n次に、受信ルールです。外部への自動転送のルールは、情報を抜き取る、典型的な手口です。ルールの追加や変更の記録と、現在のルールの一覧の、両方を確認します。第四十四講と、第五十六講の誤送信の回に、つながります。\n\n誤送信の調査では、メッセージトレースで、いつ、誰に、届いたのかを追います。ただし、コマンドの名前や仕様は、更新されることがあります。最新の公式の文書で、確認してください。\n\n三つ目は、クラウドの設定です。ストレージが、公開されていないか。操作の履歴で、誰が、いつ、何を変更したか。権限が、広すぎないか。アクセスキーに、古くて使われていないものがないか。第三十五講と、第三十六講の内容です。\n\nそして、端末です。端末の準拠状況を見て、条件を満たさない端末が、残っていないかを確認します。第四十六講の内容です。\n\n注意してください。これらは、読み取りのコマンドでも、対象は、本番の環境です。権限を、必要最小限にし、実行した内容を、記録してください。",
+      "scriptEn": "In investigating the cloud and Microsoft 365, you combine on-screen logs with commands and a query language. Open the directory and cloud sections of the command playbook.\n\nFirst, sign-ins. In the cloud identity platform, aggregate failed sign-ins by user and source. If they concentrate on a particular person or place, suspect an attack. A query language called KQL makes this simple. This is the content of lecture forty-five.\n\nNext, inbox rules. A rule that automatically forwards mail outside is a typical way of stealing information. Check both the record of rules being added or changed, and the current list of rules. This connects to lecture forty-four and the misdelivery lecture, number fifty-six.\n\nIn a misdelivery investigation, use message trace to follow when, and to whom, the mail was delivered. But the name and behavior of the command can be updated. Check the latest official documentation.\n\nThird, cloud settings. Is the storage exposed publicly? In the activity history, who changed what, and when? Are the permissions too broad? Are there old, unused access keys? This is lectures thirty-five and thirty-six.\n\nAnd devices. Look at compliance status and confirm that no device failing the conditions remains. This is lecture forty-six.\n\nBe careful. Even if these are read-only commands, the target is the production environment. Keep permissions to the minimum, and record what you ran."
+    },
+    {
+      "id": "L70",
+      "level": "応用",
+      "title": "コマンド応用｜Git・コンテナ・Kubernetes・データベースの調査",
+      "minutes": 14,
+      "domains": [
+        "SV",
+        "DB",
+        "SC",
+        "OP"
+      ],
+      "script": "開発と運用の道具にも、調査のためのコマンドがあります。コマンド集の、ギット、コンテナ、データベースの節を使います。\n\nまず、ギットです。コードの履歴に、パスワードや鍵が混ざっていないかを、検索できます。もし見つけたら、最初にやるのは、履歴の書き換えではありません。その鍵を、無効にして、再発行することです。履歴を書き換えても、すでに複製された情報は、取り戻せないからです。第三十七講と、第三十八講の内容です。\n\n次に、コンテナです。コンテナの一覧、直近のログ、終了コード、再起動の回数を、確認します。リソースの使用状況も、見ます。第三十三講の内容です。\n\nクーバネティスでは、ポッドの状態、詳細な説明、一つ前のログ、イベントの一覧を、順に見ます。再起動の理由や、イメージの取得の失敗が、分かります。また、自分に許された操作を、確認することで、権限が広すぎないかも、点検できます。第三十四講の内容です。ポッドを削除する前には、必ず、ログを保存してください。\n\n最後に、データベースです。現在の接続、実行中のクエリ、待機やロックの状況を、確認します。想定外の接続元や、長く続いている処理を、見つけます。第五講、第二十五講、第二十六講の内容です。\n\nここでも原則は同じです。まず見る。変更の前に、記録と承認。そして、本番では、負荷の少ない方法を選びます。",
+      "scriptEn": "Development and operations tools also have commands for investigation. Use the Git, container, and database sections of the command playbook.\n\nFirst, Git. You can search the code history for passwords or keys that were mixed in. If you find one, the first thing to do is not to rewrite history. It is to disable that key and issue a new one, because information that has already been copied cannot be taken back by rewriting history. This is lectures thirty-seven and thirty-eight.\n\nNext, containers. Check the list of containers, the recent logs, the exit code, and the number of restarts. Look at resource usage too. This is lecture thirty-three.\n\nIn Kubernetes, look in order at the Pod status, the detailed description, the previous log, and the list of events. They reveal the reason for restarts and image pull failures. Checking what operations you are allowed to do also lets you inspect whether permissions are too broad. This is lecture thirty-four. Before deleting a Pod, always save its logs.\n\nFinally, databases. Check current connections, running queries, and the state of waits and locks. Find unexpected sources and long-running work. This is lectures five, twenty-five, and twenty-six.\n\nThe principles are the same here. Look first. Record and get approval before changing. And in production, choose methods with little load."
+    },
+    {
+      "id": "L71",
+      "level": "応用",
+      "title": "コマンド応用｜シナリオ連携：個人情報の流出で、どのコマンドを、どの順に使うか",
+      "minutes": 16,
+      "domains": [
+        "OP",
+        "SC",
+        "SV",
+        "AD",
+        "WF"
+      ],
+      "script": "ここでは、これまでの講義と、コマンド集を、一つの流れにつなげます。想定は、第六十二講と同じです。ある業務システムで、他人の個人情報が、見えているという連絡が、届きました。\n\n第一段階は、初動です。時刻と実行者を記録し、連絡網で責任者に伝えます。コマンドでは、まず時刻の記録と、ハッシュの記録です。証拠保全のスクリプトで、読み取り専用の情報を、まとめて保存できます。第五十三講の内容です。\n\n第二段階は、範囲の特定です。誰の、何の情報が、いつから、何件、見えていたのか。アクセスの記録を、データベースとアプリで、時刻をそろえて確認します。第五十四講の内容です。\n\n第三段階は、経路の確認です。外部からの不正なのか、設定の誤りなのか。サインインの失敗、管理者グループ、新しいサービス、受信ルール、クラウドの公開設定を、読み取りで確認します。\n\n第四段階は、封じ込めです。ここで初めて、変更を伴うコマンドを、検討します。アカウントの無効化、セッションの取り消し、公開の停止など。実行の前に、対象、承認者、戻す手順を、記録します。証拠となるログは、先に保存します。\n\n第五段階は、報告の判断です。見つかった事実から、対象の情報の種類と、人数、不正の目的の有無を、整理し、法務と責任者が判断します。第五十五講の内容です。\n\n最後に、すべての実行内容と、結果を、時系列の記録として残します。この記録が、報告書と、再発防止の土台になります。",
+      "scriptEn": "Here we connect the earlier lectures and the command playbook into one flow. The scenario is the same as lecture sixty-two. A message arrives that someone's personal information is visible to others in a business system.\n\nStage one is the first response. Record the time and who is executing, and tell the responsible person through the contact chain. In commands, start with recording the time and hashes. The evidence collection script can save read-only information all together. This is lecture fifty-three.\n\nStage two is identifying the scope. Whose, what information, since when, and how many records were visible. Check access records in the database and the application, aligning the times. This is lecture fifty-four.\n\nStage three is confirming the route. Was it an outside attack or a configuration mistake? With read-only commands, check failed sign-ins, the administrator group, new services, inbox rules, and cloud public settings.\n\nStage four is containment. Only here do you consider commands that change things. Disabling an account, revoking sessions, stopping a publication. Before running them, record the target, the approver, and the way to undo. Save the logs that serve as evidence first.\n\nStage five is deciding on reporting. From the facts found, organize the type of information, the number of people, and whether there was an improper purpose, and let legal and the responsible person decide. This is lecture fifty-five.\n\nFinally, keep everything you ran and its results as a time-ordered record. This record is the foundation for the report and for preventing recurrence."
+    },
+    {
+      "id": "L72",
+      "level": "総合演習",
+      "title": "総合演習｜コマンドでたどる不審な侵入の調査（読み取り専用）",
+      "minutes": 16,
+      "domains": [
+        "SV",
+        "NW",
+        "SC",
+        "AD",
+        "OP"
+      ],
+      "script": "総合演習です。夜の十時。監視が、サーバーから外部への、見慣れない通信を、検知しました。あなたは、当番です。コマンドは、読み取りだけを使います。\n\n最初に、時刻を記録し、責任者に連絡します。そして、証拠保全のスクリプトで、サーバーの状態を、保存します。ハッシュの一覧も作ります。\n\n次に、通信を調べます。確立している通信と、そのプロセスを並べると、見覚えのないプロセスが、外部に接続していました。そのプロセスの、場所と、起動の時刻、親のプロセスを確認します。\n\n次に、入口を探します。ログオンの記録で、数日前から、同じ送信元の失敗が続き、その後、成功していることが分かりました。成功したのは、普段使われない、管理者のアカウントです。\n\n次に、居座りを調べます。新しいサービスと、予定タスクが、一つずつ、同じ時刻に、作られていました。ログの消去の記録は、ありません。\n\n次に、影響を調べます。外部の通信先と、通信量、変更されたファイルの範囲を確認します。個人情報を含む場所が、含まれているかを、確認します。\n\nここまでが、読み取りです。ここで、封じ込めを検討します。ネットワークから切り離す、アカウントを無効にする。実行前に、責任者の承認を得て、対象と、戻す手順を、記録します。電源は、落としません。\n\n最後に、時系列で、事実、推定、未確認を分けて、報告します。この演習で、大切なのは、コマンドの数ではありません。順序と、記録と、承認です。",
+      "scriptEn": "This is the capstone exercise. Ten at night. Monitoring detects unfamiliar traffic from a server to the outside. You are on duty. Use read-only commands only.\n\nFirst, record the time and contact the responsible person. Then save the server's state with the evidence collection script. Also create the list of hashes.\n\nNext, examine connections. Lining up the established connections with their processes shows an unfamiliar process connecting to the outside. Check that process's location, start time, and parent process.\n\nNext, look for the entry point. In the logon records, you find that failures from the same source continued from several days ago, followed by a success. The account that succeeded is an administrator account that is not normally used.\n\nNext, check persistence. A new service and a scheduled task were each created at the same time. There is no record of log clearing.\n\nNext, check the impact. Confirm the outside destination, the traffic volume, and the range of changed files. Confirm whether places containing personal information are included.\n\nUp to here is read-only. Now consider containment. Cut it off from the network, disable the account. Before running them, get the responsible person's approval and record the target and the way to undo. Do not power it off.\n\nFinally, report in time order, separating facts, estimates, and unconfirmed items. What matters in this exercise is not the number of commands. It is order, records, and approval."
     }
   ]
 }
