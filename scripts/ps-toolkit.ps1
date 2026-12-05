@@ -60,7 +60,7 @@ function Hub-FailedLogons {
   try {
     $ev = Get-WinEvent -ComputerName $ComputerName -FilterHashtable @{ LogName = 'Security'; Id = 4625; StartTime = $start } -ErrorAction Stop
   } catch {
-    if ($_.Exception.Message -match 'No events were found') { Write-Host 'No failed logons in the period.'; return }
+    if ($_.FullyQualifiedErrorId -like 'NoMatchingEventsFound*' -or $_.Exception.Message -match 'No events were found') { Write-Host 'No failed logons in the period.'; return }
     Write-Error ('Cannot read the Security log (administrator rights needed): ' + $_.Exception.Message); return
   }
   $ev | ForEach-Object {
@@ -87,7 +87,7 @@ function Hub-SuccessLogons {
   try {
     $ev = Get-WinEvent -FilterHashtable @{ LogName = 'Security'; Id = 4624; StartTime = $start } -ErrorAction Stop
   } catch {
-    if ($_.Exception.Message -match 'No events were found') { Write-Host 'No logons in the period.'; return }
+    if ($_.FullyQualifiedErrorId -like 'NoMatchingEventsFound*' -or $_.Exception.Message -match 'No events were found') { Write-Host 'No logons in the period.'; return }
     Write-Error ('Cannot read the Security log (administrator rights needed): ' + $_.Exception.Message); return
   }
   $ev | ForEach-Object {
@@ -124,7 +124,7 @@ function Hub-NewServices {
   try {
     $ev = Get-WinEvent -FilterHashtable @{ LogName = 'System'; Id = 7045; StartTime = $start } -ErrorAction Stop
   } catch {
-    if ($_.Exception.Message -match 'No events were found') { Write-Host 'No new services in the period.'; return }
+    if ($_.FullyQualifiedErrorId -like 'NoMatchingEventsFound*' -or $_.Exception.Message -match 'No events were found') { Write-Host 'No new services in the period.'; return }
     Write-Error $_.Exception.Message; return
   }
   $ev | ForEach-Object {
