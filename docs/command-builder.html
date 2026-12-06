@@ -55,7 +55,7 @@ ol.ex{margin:6px 0;padding-left:1.4em;font-size:14px}ol.ex code{color:var(--ac)}
   <div class="row" style="margin-top:8px"><button class="btn pri" id="copy">コピー</button><span id="copied" class="dim"></span></div>
   <h2>意味の一覧</h2><ol class="ex" id="ex"></ol>
 </div>
-<p class="dim"><a href="command-playbook.html">コマンド集（57件）</a> ／ <a href="../index.html">AI-HUBへ戻る</a></p>
+<p class="dim"><a href="command-playbook.html">コマンド集（57件）</a> ／ <a href="records.html">記録の整理</a> ／ <a href="../index.html">AI-HUBへ戻る</a></p>
 </main>
 <script>
 (function(){
@@ -125,6 +125,26 @@ var F=[
 {id:'f_disk',t:'Hub-DiskUsage｜大きいフォルダー',risk:'R',d:'',params:[P('path','場所','path','C:\\Users'),P('top','件数','num',15,{min:1,max:200})],parts:[{s:'Hub-DiskUsage',n:'フォルダー容量の関数',c:'cmd'},{s:'-Path {{path}}',n:'場所',c:'prm'},{s:'-Top {{top}}',n:'件数',c:'prm'}]}
 ];
 
+
+var EV=function(id,t,d,log,eid,note){return{g:'イベントログ',id:id,t:t,risk:'R',plat:'Windows（管理者）',d:d,params:[P('hours','何時間さかのぼる','num',24,{min:1,max:720}),P('top','表示する件数','num',50,{min:1,max:1000})],parts:[
+ {s:'Get-WinEvent',n:'イベントログを読む',c:'cmd'},{s:'-FilterHashtable',n:'条件で絞り込む',c:'prm'},
+ {s:"@{LogName='"+log+"'; Id="+eid+"; StartTime=(Get-Date).AddHours(-{{hours}})}",n:log+'ログの'+eid+'（'+note+'）を、直近{{hours}}時間',c:'val'},
+ {s:'|',n:'つなぐ',c:'pipe'},{s:'Select-Object',n:'必要な項目だけ',c:'cmd'},{s:'-First {{top}}',n:'先頭の{{top}}件',c:'prm'},{s:'TimeCreated, Id, Message',n:'時刻・番号・内容',c:'val'}]}};
+var TW=[
+{g:'イベントログ',id:'evt_any',t:'イベントIDを指定して調べる',risk:'R',plat:'Windows（管理者）',d:'ログの種類と番号を選んで、直近の記録を見る。',params:[P('log','ログの種類','sel','Security',{opts:['Security','System','Application']}),P('id','イベントID','num',4625,{min:1,max:99999}),P('hours','何時間さかのぼる','num',24,{min:1,max:720}),P('top','表示する件数','num',50,{min:1,max:1000})],parts:[
+ {s:'Get-WinEvent',n:'イベントログを読む',c:'cmd'},{s:'-FilterHashtable',n:'条件で絞り込む',c:'prm'},{s:"@{LogName='{{log}}'; Id={{id}}; StartTime=(Get-Date).AddHours(-{{hours}})}",n:'{{log}}ログの{{id}}を直近{{hours}}時間',c:'val',raw:true},
+ {s:'|',n:'つなぐ',c:'pipe'},{s:'Select-Object',n:'必要な項目だけ',c:'cmd'},{s:'-First {{top}}',n:'先頭の{{top}}件',c:'prm'},{s:'TimeCreated, Id, Message',n:'時刻・番号・内容',c:'val'}]},
+EV('ev4720','アカウントが作成された（4720）','見覚えのないアカウントの作成。','Security',4720,'ユーザーアカウントの作成'),
+EV('ev4726','アカウントが削除された（4726）','証拠隠しの削除がないか。','Security',4726,'ユーザーアカウントの削除'),
+EV('ev4740','アカウントがロックアウトされた（4740）','総当たり攻撃や、誤入力の多発。','Security',4740,'アカウントのロックアウト'),
+EV('ev4732','グループにメンバーが追加された（4732）','管理者グループなどへの追加。','Security',4732,'ローカルグループへの追加'),
+EV('ev4648','別の資格情報でのログオン試行（4648）','横展開（別の権限での接続）の手がかり。','Security',4648,'明示的な資格情報でのログオン'),
+EV('ev4698','予定タスクが作成された（4698）','居座りの手口。','Security',4698,'予定タスクの作成'),
+EV('ev4697','サービスがインストールされた（4697）','セキュリティログ側の記録。','Security',4697,'サービスのインストール'),
+EV('ev7036','サービスの状態が変わった（7036）','サービスの開始・停止の記録。','System',7036,'サービスの状態変化'),
+EV('ev1000','アプリケーションのクラッシュ（1000）','不審なプロセスの異常終了。','Application',1000,'アプリケーションエラー')
+];
+TW.forEach(function(x){T.push(x)});
 var LX=function(id,t,d,params,parts){return{g:'Linux',id:id,t:t,risk:'R',plat:'Linux（bash）',d:d,params:params,parts:parts,noWrap:true}};
 var TL=[
 LX('l_fail','SSHの失敗ログインを表示','パスワード失敗の行を新しい順に。ログの場所は配布元で違う（Debian/Ubuntu系は auth.log、RHEL系は secure）。',[P('log','ログの場所','sel','/var/log/auth.log',{opts:['/var/log/auth.log','/var/log/secure']}),P('n','表示する行数','num',50,{min:1,max:5000})],[

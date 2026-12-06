@@ -445,6 +445,18 @@
       "reviewedAt": "2026-12-05",
       "reviewEveryDays": 90,
       "note": ""
+    },
+    "L75": {
+      "status": "current",
+      "reviewedAt": "2026-12-06",
+      "reviewEveryDays": 90,
+      "note": ""
+    },
+    "L76": {
+      "status": "current",
+      "reviewedAt": "2026-12-06",
+      "reviewEveryDays": 90,
+      "note": ""
     }
   }
 }
