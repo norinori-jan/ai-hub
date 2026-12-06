@@ -25,6 +25,10 @@ function Hub-Help {
     @('Hub-RecentFiles',  'Files changed in the last N hours'),
     @('Hub-FileHash',     'SHA256 hash of a file'),
     @('Hub-DiskUsage',    'Largest sub-folders under a path'),
+    @('Hub-Shares',       'SMB shares exposed by this PC'),
+    @('Hub-Firewall',     'Enabled inbound Allow firewall rules'),
+    @('Hub-Startup',      'Startup commands registered with Windows'),
+    @('Hub-Hotfix',       'Recently installed Windows updates'),
     @('Hub-Record',       'Run a command and save time, user, command, output and hash')
   )
   foreach ($r in $rows) { '{0,-18} {1}' -f $r[0], $r[1] }
@@ -322,6 +326,47 @@ function Hub-DiskUsage {
     if ($null -eq $sum) { $sum = 0 }
     [pscustomobject]@{ MB = [math]::Round($sum / 1MB, 1); Folder = $_.FullName }
   } | Sort-Object MB -Descending | Select-Object -First $Top
+}
+
+function Hub-Shares {
+  <#
+  .SYNOPSIS
+  SMB shares exposed by this PC (read-only).
+  #>
+  [CmdletBinding()]
+  param()
+  Get-SmbShare -ErrorAction Stop | Select-Object Name, Path, Description, ScopeName
+}
+
+function Hub-Firewall {
+  <#
+  .SYNOPSIS
+  Enabled inbound Allow rules, with profile (read-only).
+  #>
+  [CmdletBinding()]
+  param([ValidateRange(1,1000)][int]$Top = 50)
+  Get-NetFirewallRule -Direction Inbound -Action Allow -Enabled True -ErrorAction Stop |
+    Select-Object -First $Top DisplayName, Profile, Group
+}
+
+function Hub-Startup {
+  <#
+  .SYNOPSIS
+  Startup commands registered with Windows (read-only).
+  #>
+  [CmdletBinding()]
+  param()
+  Get-CimInstance -ClassName Win32_StartupCommand -ErrorAction Stop | Select-Object Name, Command, Location, User
+}
+
+function Hub-Hotfix {
+  <#
+  .SYNOPSIS
+  Recently installed Windows updates (read-only).
+  #>
+  [CmdletBinding()]
+  param([ValidateRange(1,500)][int]$Top = 20)
+  Get-HotFix -ErrorAction Stop | Sort-Object InstalledOn -Descending | Select-Object -First $Top HotFixID, Description, InstalledOn, InstalledBy
 }
 
 function Hub-Record {

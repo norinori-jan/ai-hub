@@ -55,7 +55,7 @@ ol.ex{margin:6px 0;padding-left:1.4em;font-size:14px}ol.ex code{color:var(--ac)}
   <div class="row" style="margin-top:8px"><button class="btn pri" id="copy">コピー</button><span id="copied" class="dim"></span></div>
   <h2>意味の一覧</h2><ol class="ex" id="ex"></ol>
 </div>
-<p class="dim"><a href="command-playbook.html">コマンド集（57件）</a> ／ <a href="records.html">記録の整理</a> ／ <a href="../index.html">AI-HUBへ戻る</a></p>
+<p class="dim"><a href="command-playbook.html">コマンド集（57件）</a> ／ <a href="records.html">記録の整理</a> ／ <a href="log-summary.html">ログの集計</a> ／ <a href="../index.html">AI-HUBへ戻る</a></p>
 </main>
 <script>
 (function(){
@@ -204,6 +204,18 @@ FB('b_port','hub_port｜ポート疎通','',[P('host','宛先','host','example.c
 FB('b_cert','hub_cert｜証明書','',[P('host','宛先','host','example.com'),P('port','ポート','num',443,{min:1,max:65535})],[{s:'hub_cert',n:'証明書の確認',c:'cmd'},{s:'{{host}}',n:'宛先',c:'prm',raw:true},{s:'{{port}}',n:'ポート',c:'prm',raw:true}])
 ];
 FL.forEach(function(x){F.push(x)});
+[
+{id:'f_shr',t:'Hub-Shares｜公開しているSMB共有',risk:'R',d:'意図しない共有がないか。',params:[],parts:[{s:'Hub-Shares',n:'共有フォルダーの一覧',c:'cmd'}]},
+{id:'f_fw',t:'Hub-Firewall｜許可している受信ルール',risk:'R',d:'有効な受信の許可ルール。',params:[P('top','上位の件数','num',50,{min:1,max:1000})],parts:[{s:'Hub-Firewall',n:'受信の許可ルール',c:'cmd'},{s:'-Top {{top}}',n:'先頭の{{top}}件',c:'prm'}]},
+{id:'f_stu',t:'Hub-Startup｜起動時に動くもの',risk:'R',d:'スタートアップに登録された実行。',params:[],parts:[{s:'Hub-Startup',n:'起動時の登録を一覧',c:'cmd'}]},
+{id:'f_hot',t:'Hub-Hotfix｜最近入った更新プログラム',risk:'R',d:'更新の適用が止まっていないか。',params:[P('top','件数','num',20,{min:1,max:500})],parts:[{s:'Hub-Hotfix',n:'更新プログラムの一覧',c:'cmd'},{s:'-Top {{top}}',n:'新しい順に{{top}}件',c:'prm'}]}
+].forEach(function(x){F.push(x)});
+[
+FB('b_ssh','hub_ssh_keys｜SSH公開鍵の一覧','見覚えのない鍵がないか。',[],[{s:'hub_ssh_keys',n:'登録された鍵とフィンガープリント',c:'cmd'}]),
+FB('b_suid','hub_suid｜setuidのファイル','',[],[{s:'hub_suid',n:'setuidビットのファイル',c:'cmd'}]),
+FB('b_sudo','hub_sudo_log｜sudoの利用履歴','',[P('n','件数','num',30,{min:1,max:1000})],[{s:'hub_sudo_log',n:'最近のsudo',c:'cmd'},{s:'{{n}}',n:'件数',c:'prm',raw:true}]),
+FB('b_fw','hub_firewall｜ファイアウォールの規則','',[],[{s:'hub_firewall',n:'規則の表示',c:'cmd'}])
+].forEach(function(x){F.push(x)});
 T.forEach(function(x){x.kind=x.kind||'tpl'});F.forEach(function(x){x.kind=x.kind||'fn'});
 // ---------- state ----------
 var cur=null,vals={},flags={},tab='tpl',gsel='すべて',pipe={src:0,sv:{},stages:[]},selTok=-1,confirmed=false,lastRes=null;

@@ -20,6 +20,10 @@ hub_hash FILE...             SHA256 of files
 hub_disk PATH [N]            Largest sub-folders under PATH
 hub_port HOST PORT [SEC]     Test whether a TCP port is reachable
 hub_cert HOST [PORT]         Server certificate subject, issuer, dates
+hub_ssh_keys                 authorized_keys per user with key fingerprints
+hub_suid [PATH]              Files with the setuid bit under PATH (default /usr /bin /sbin /opt)
+hub_sudo_log [N]             Recent sudo use from the auth log or journal (default 30)
+hub_firewall                 Firewall rules (ufw, nftables or iptables, whichever exists)
 hub_record NAME COMMAND...   Run a command and save time, user, command, output and hash
 HELP
 }
@@ -127,6 +131,39 @@ hub_cert() {
   [ -n "$h" ] || { echo "usage: hub_cert HOST [PORT]" >&2; return 2; }
   command -v openssl >/dev/null 2>&1 || { echo "openssl is not installed" >&2; return 1; }
   echo | openssl s_client -connect "$h:$p" -servername "$h" 2>/dev/null | openssl x509 -noout -subject -issuer -dates
+}
+
+hub_ssh_keys() {
+  local h f
+  while IFS=: read -r u _ _ _ _ h _; do
+    f="$h/.ssh/authorized_keys"
+    if [ -r "$f" ]; then
+      echo "--- $u: $f"
+      ssh-keygen -lf "$f" 2>/dev/null || cat "$f" | cut -c1-80
+    fi
+  done < /etc/passwd
+}
+
+hub_suid() {
+  local p="${1:-/usr /bin /sbin /opt}"
+  # shellcheck disable=SC2086
+  find $p -xdev -type f -perm -4000 -printf '%u %m %p\n' 2>/dev/null | sort -k3
+}
+
+hub_sudo_log() {
+  local n="${1:-30}"
+  case "$n" in ''|*[!0-9]*) echo 'N must be a number' >&2; return 2;; esac
+  if [ -r /var/log/auth.log ]; then grep -a 'sudo:' /var/log/auth.log | tail -n "$n"
+  elif [ -r /var/log/secure ]; then grep -a 'sudo:' /var/log/secure | tail -n "$n"
+  elif command -v journalctl >/dev/null 2>&1; then journalctl _COMM=sudo --no-pager -n "$n" 2>/dev/null
+  else echo 'no readable log (try sudo)' >&2; return 1; fi
+}
+
+hub_firewall() {
+  if command -v ufw >/dev/null 2>&1; then ufw status verbose 2>/dev/null
+  elif command -v nft >/dev/null 2>&1; then nft list ruleset 2>/dev/null
+  elif command -v iptables >/dev/null 2>&1; then iptables -S 2>/dev/null
+  else echo 'no firewall tool found' >&2; return 1; fi
 }
 
 hub_record() {
