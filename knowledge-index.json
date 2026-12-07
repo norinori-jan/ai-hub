@@ -235,6 +235,12 @@
     {"id":"tk:hub_suid","source":"linux-toolkit","title":"関数｜hub_suid","body":"setuidのファイル\n\nhub_suid\n\n読み込み：. ./scripts/linux-toolkit.sh","tags":[],"updatedAt":"2026-12-06","confidential":false,"sourceId":"tk-hub_suid","sourceUrl":"scripts/linux-toolkit.sh"},
     {"id":"tk:hub_sudo_log","source":"linux-toolkit","title":"関数｜hub_sudo_log","body":"sudoの利用履歴\n\nhub_sudo_log 30\n\n読み込み：. ./scripts/linux-toolkit.sh","tags":[],"updatedAt":"2026-12-06","confidential":false,"sourceId":"tk-hub_sudo_log","sourceUrl":"scripts/linux-toolkit.sh"},
     {"id":"tk:hub_firewall","source":"linux-toolkit","title":"関数｜hub_firewall","body":"ファイアウォールの規則\n\nhub_firewall\n\n読み込み：. ./scripts/linux-toolkit.sh","tags":[],"updatedAt":"2026-12-06","confidential":false,"sourceId":"tk-hub_firewall","sourceUrl":"scripts/linux-toolkit.sh"},
-    {"id":"page:logsummary","source":"log-summary-page","title":"ログの集計画面","body":"書き出したログを貼ると、失敗の多いユーザー・送信元・時間帯を集計する画面。外へは送られません。\n\ndocs/log-summary.html","tags":[],"updatedAt":"2026-12-06","confidential":false,"sourceId":"logsummary","sourceUrl":"docs/log-summary.html"}
+    {"id":"page:logsummary","source":"log-summary-page","title":"ログの集計画面","body":"書き出したログを貼ると、失敗の多いユーザー・送信元・時間帯を集計する画面。外へは送られません。\n\ndocs/log-summary.html","tags":[],"updatedAt":"2026-12-06","confidential":false,"sourceId":"logsummary","sourceUrl":"docs/log-summary.html"},
+    {"id":"lec:L77","source":"audio-lecture","title":"講義 L77：失敗ログオンの追い方","body":"夜中の失敗ログオンを、失敗の数、成功の有無、成功のあとの変化の順に追う事例。","tags":[],"updatedAt":"2026-12-07","confidential":false,"sourceId":"lec-L77","sourceUrl":""},
+    {"id":"lec:L78","source":"audio-lecture","title":"講義 L78：居座りの探し方","body":"予定タスク、サービス、起動項目の四か所で、居座りの痕跡を探す事例。","tags":[],"updatedAt":"2026-12-07","confidential":false,"sourceId":"lec-L78","sourceUrl":""},
+    {"id":"lec:L79","source":"audio-lecture","title":"講義 L79：SSH失敗の調べ方","body":"リナックスのSSH失敗が急に増えたときの、送信元と成功の確認の事例。","tags":[],"updatedAt":"2026-12-07","confidential":false,"sourceId":"lec-L79","sourceUrl":""},
+    {"id":"lec:L80","source":"audio-lecture","title":"講義 L80：つながらない時の六段階","body":"名前、応答、待ち受け、証明書、ファイアウォールの順に切り分ける事例。","tags":[],"updatedAt":"2026-12-07","confidential":false,"sourceId":"lec-L80","sourceUrl":""},
+    {"id":"lec:L81","source":"audio-lecture","title":"講義 L81：記録と報告の型","body":"調査の記録を残し、ハッシュで照合し、五行で報告する事例。","tags":[],"updatedAt":"2026-12-07","confidential":false,"sourceId":"lec-L81","sourceUrl":""},
+    {"id":"lec:L82","source":"audio-lecture","title":"講義 L82：同じ集計を三つの方法で","body":"SQLとパワーシェルとパイソンで、同じ部署別の件数を出して照合する事例。","tags":[],"updatedAt":"2026-12-07","confidential":false,"sourceId":"lec-L82","sourceUrl":""}
   ]
 }

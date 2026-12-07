@@ -1091,6 +1091,228 @@
       ],
       "script": "この講義では、バッシュでの、コマンドの組み立て方を学びます。リナックス・ツールキットのファイルと、組み立て画面のリナックスの項目を、開いて聞いてください。\n\nパワーシェルとの大きな違いは、バッシュが、文字を渡す点です。コマンドの出力は、文字の列で、次のコマンドが、行や区切りで読み取ります。だから、グレップで行を探し、オークで列を取り出し、ソートとユニークで数える、という組み合わせが基本です。失敗ログインの集計は、この典型です。\n\n注意が三つあります。一つ目は、ログの場所と形式が、配布元で違うことです。デビアン系は、オース・ログ、アールイーエル系は、セキュアです。二つ目は、列の位置に頼ると、形式が変わったときに壊れることです。ここでは、フロムという語の次を取り出して、位置のずれに強くしています。三つ目は、変数を、ダブルクォートで囲むことです。囲まないと、空白や記号で、意図しない動きになります。\n\n関数にまとめるときは、引数の検証を入れます。数字のはずの値が、数字だけで構成されているかを確認し、違えば、終了コードを返して止めます。終了コードは、成功がゼロで、それ以外が失敗です。呼び出し側が、結果を判断できます。\n\n読み取り専用の原則は、同じです。ファイルの探索や、容量の確認は、本番の時間帯の負荷に注意します。\n\n記録は、ハブ・レコードを使います。時刻、ユーザー、ホスト、コマンド、出力を保存し、ハッシュを控えます。保存先は、自分だけが読める権限にします。\n\n最後に、記録の整理です。記録整理画面に、保存したファイルを読み込ませると、一覧と検索ができ、ハッシュが、控えと一致するかも確認できます。ファイルは、画面の外へ送られません。",
       "scriptEn": "This lecture teaches how to assemble commands in bash. Please listen with the Linux toolkit file and the Linux items in the command builder open.\n\nThe big difference from PowerShell is that bash passes text. A command's output is a stream of text, and the next command reads it by lines and delimiters. So the basic combination is grep to find lines, awk to take columns, and sort and uniq to count. Counting failed logins is the typical example.\n\nThere are three cautions. First, the location and format of logs differ by distribution. Debian-family systems use auth.log, and Red Hat-family systems use secure. Second, relying on a column position breaks when the format changes. Here, we take the word after the word from, to be robust against shifts. Third, wrap variables in double quotes. Without them, spaces and symbols cause unintended behavior.\n\nWhen you make a function, add argument validation. Check that a value that should be a number is made only of digits, and if not, return an exit code and stop. For exit codes, zero is success and anything else is failure. The caller can judge the result.\n\nThe read-only principle is the same. When searching files or checking disk usage, be careful about load during production hours.\n\nFor records, use hub_record. It saves the time, user, host, command, and output, and keeps a hash. Set the save location so that only you can read it.\n\nFinally, organizing records. If you load the saved files into the records page, you get a list and search, and you can check whether the hash matches the manifest. The files are not sent outside the page."
+    },
+    {
+      "id": "L77",
+      "level": "応用",
+      "title": "事例1｜夜中の失敗ログオンを、順に追う",
+      "minutes": 4,
+      "domains": [
+        "SC",
+        "OP",
+        "SV"
+      ],
+      "script": "この講義は、実際の流れを一つ、最初から最後まで追う事例です。コマンド組み立て画面を開き、順に項目を選びながら聞いてください。自分が管理している機器だけで行います。\n\n場面は、こうです。朝、共有のパソコンについて、夜中に失敗したログオンが多いようだ、と連絡が来ました。\n\n一つ目。失敗を数えます。組み立て画面で、失敗したログオンを数える項目を選びます。時間は二十四時間です。結果の例です。午前二時台に、百二十回。送信元は、いつも同じ内部のアドレスでした。\n\n二つ目。同じ時間帯の成功を見ます。成功したログオンを見る項目で、同じ時間を調べます。失敗が続いたあとに、成功が一回だけ出ていたら、要注意です。パスワードを当てられた可能性があります。種類にも注目します。三はネットワーク経由、十はリモートデスクトップです。\n\n三つ目。成功のあとに、何が起きたかを見ます。四千七百二十は、アカウントの作成です。四千七百三十二は、グループへの追加です。見覚えのないものがあれば、侵入のあとの行動です。\n\n四つ目。証拠を消されていないか確かめます。ログの消去の記録を探します。あれば、それだけで重大です。\n\n最後に、いまの調べ方を、記録に残します。実行した時刻、コマンド、結果、そしてハッシュです。\n\n判断の目安は三つです。失敗の数、成功の有無、成功のあとの変化。この三つを、必ずこの順で見ます。",
+      "scriptEn": "This lecture follows one real flow from start to finish. Please open the command builder and select the items in order as you listen. Use it only on machines you manage.\n\nThe situation is this. In the morning you hear that a shared computer had many failed logons overnight.\n\nStep one: count the failures. In the builder, choose the item that counts failed logons, with a period of twenty four hours. An example result: one hundred twenty failures in the two o'clock hour, always from the same internal address.\n\nStep two: look at successes in the same period. If one success appears right after a long run of failures, be careful, because the password may have been guessed. Also look at the logon type. Type three is over the network, and type ten is remote desktop.\n\nStep three: see what happened after the success. Event forty seven twenty is an account creation. Event forty seven thirty two is an addition to a group. If you do not recognize them, they may be actions taken after an intrusion.\n\nStep four: check that the evidence was not erased. Search for the record that the log was cleared. If it exists, that alone is serious.\n\nFinally, record how you investigated: the time, the command, the result, and the hash.\n\nThree questions guide you: how many failures, was there a success, and what changed afterward. Always look in that order.",
+      "links": [
+        {
+          "label": "コマンド組み立て：失敗したログオンを数える",
+          "url": "docs/command-builder.html#id=fail4625"
+        },
+        {
+          "label": "コマンド組み立て：成功したログオンを見る",
+          "url": "docs/command-builder.html#id=ok4624"
+        },
+        {
+          "label": "コマンド組み立て：ロックアウトを探す",
+          "url": "docs/command-builder.html#id=ev4740"
+        },
+        {
+          "label": "コマンド組み立て：アカウントの作成を探す",
+          "url": "docs/command-builder.html#id=ev4720"
+        },
+        {
+          "label": "コマンド組み立て：グループへの追加を探す",
+          "url": "docs/command-builder.html#id=ev4732"
+        },
+        {
+          "label": "コマンド組み立て：ログの消去を探す",
+          "url": "docs/command-builder.html#id=clr"
+        }
+      ]
+    },
+    {
+      "id": "L78",
+      "level": "応用",
+      "title": "事例2｜居座りの痕跡を、四か所で探す",
+      "minutes": 4,
+      "domains": [
+        "SC",
+        "OP",
+        "SV"
+      ],
+      "script": "この講義は、居座りの痕跡を探す事例です。コマンド組み立て画面を開いて、聞いてください。\n\n場面は、こうです。外部から入られた疑いのあるパソコンで、再起動しても、おかしな動きが戻ってきます。\n\n居座りの場所は、主に四か所です。予定タスク、サービス、起動時の登録、そして、ログオンのたびに動く設定です。\n\n一つ目。予定タスクです。マイクロソフト以外の予定タスクを一覧にします。例です。名前は、アップデート・チェックのように、それらしい名前でした。実行する場所は、ユーザーの公開フォルダーの下でした。正規の更新は、ふつう、こうした場所を使いません。\n\n二つ目。サービスです。新しく作られたサービスを探します。七千四十五は、サービスのインストールの記録です。作られた時刻が、侵入と同じ時間帯なら、疑います。\n\n三つ目。起動時に動くものを見ます。居座りの場所をまとめて見る関数を使うと、一度で一覧にできます。\n\n四つ目。怪しいものが見つかったら、すぐには消しません。まず、親のプロセスを確認し、ファイルのハッシュを取り、記録に残します。消すのは、そのあとです。\n\n怪しさの目安は、置かれた場所、署名の有無、作られた時刻です。名前だけでは、判断しません。",
+      "scriptEn": "This lecture is a case study on finding persistence. Please open the command builder and follow along.\n\nThe situation: a computer that may have been entered from outside keeps showing strange behavior, even after a restart.\n\nThere are mainly four places where something can persist: scheduled tasks, services, startup entries, and settings that run at every logon.\n\nFirst, scheduled tasks. List the tasks that are not from Microsoft. An example: the name looked plausible, like Update Check, but it ran a file under the public user folder. A genuine updater does not normally use such a place.\n\nSecond, services. Look for newly created services. Event seven oh four five records a service installation. If the time matches the time of the intrusion, be suspicious.\n\nThird, startup items. The function that shows persistence places lists them in one go.\n\nFourth, when you find something suspicious, do not delete it right away. First check its parent process, take the hash of the file, and record it. Delete only afterward.\n\nThe clues are the location, whether it is signed, and the creation time. Never judge by the name alone.",
+      "links": [
+        {
+          "label": "コマンド組み立て：予定タスクを探す",
+          "url": "docs/command-builder.html#id=task"
+        },
+        {
+          "label": "コマンド組み立て：予定タスクの作成を探す",
+          "url": "docs/command-builder.html#id=ev4698"
+        },
+        {
+          "label": "コマンド組み立て：新しいサービスを探す",
+          "url": "docs/command-builder.html#id=svc7045"
+        },
+        {
+          "label": "コマンド組み立て：サービスのインストールを探す",
+          "url": "docs/command-builder.html#id=ev4697"
+        },
+        {
+          "label": "コマンド組み立て：起動時に動くもの",
+          "url": "docs/command-builder.html#id=f_stu"
+        },
+        {
+          "label": "コマンド組み立て：居座りの場所をまとめて見る",
+          "url": "docs/command-builder.html#id=f_per"
+        },
+        {
+          "label": "コマンド組み立て：親プロセスを見る",
+          "url": "docs/command-builder.html#id=f_tree"
+        },
+        {
+          "label": "コマンド組み立て：ファイルのハッシュ",
+          "url": "docs/command-builder.html#id=hash"
+        }
+      ]
+    },
+    {
+      "id": "L79",
+      "level": "応用",
+      "title": "事例3｜リナックスの、SSH失敗を調べる",
+      "minutes": 4,
+      "domains": [
+        "SC",
+        "SV",
+        "NW"
+      ],
+      "script": "この講義は、リナックスのサーバーで、エス・エス・エイチの失敗が多いときの事例です。\n\n場面は、こうです。監視から、認証の失敗が急に増えた、と連絡が来ました。\n\n一つ目。失敗の送信元を数えます。組み立て画面の、リナックスの項目から、失敗の送信元を数えるものを選びます。結果の例です。一時間で、三千二百回。上位の一つが、二百三。零。百十三。九でした。\n\n二つ目。狙われたユーザー名を見ます。アドミン、オラクル、テストのような、存在しないユーザー名ばかりなら、総当たりの攻撃です。ルートへの試行も、よくあります。\n\n三つ目。成功がないか確かめます。最近のログイン履歴で、同じアドレスの成功がなければ、まずは、破られていません。\n\n四つ目。念のため、中を見ます。公開鍵の一覧で、知らない鍵が増えていないか。サドゥの履歴で、見覚えのない実行がないか。ファイアウォールの規則で、公開範囲が広すぎないか。\n\n集計は、ログの集計画面に、認証ログを貼ると、ユーザーと送信元の上位が、すぐに出ます。\n\n対策は、パスワードでのログインをやめて鍵にすること、送信元を絞ること、そして、変更の前後で記録を残すことです。",
+      "scriptEn": "This lecture is a case study for a Linux server with many SSH failures.\n\nThe situation: monitoring tells you that authentication failures suddenly increased.\n\nFirst, count the sources of the failures. In the builder's Linux items, choose the one that counts failure sources. An example: three thousand two hundred failures in one hour, and one of the top sources was two zero three, zero, one one three, nine.\n\nSecond, look at the user names that were tried. If they are names that do not exist, like admin, oracle, or test, it is a brute force attack. Attempts on root are also common.\n\nThird, check whether any attempt succeeded. If the recent login history shows no success from the same address, the server has probably not been broken into.\n\nFourth, look inside to be safe. In the list of public keys, are there keys you do not know? In the sudo history, are there executions you do not recognize? In the firewall rules, is the exposure too wide?\n\nFor totals, paste the authentication log into the log summary page, and the top users and sources appear at once.\n\nThe countermeasures are to stop password logins and use keys, to limit the sources, and to keep records before and after every change.",
+      "links": [
+        {
+          "label": "コマンド組み立て：SSHの失敗ログイン",
+          "url": "docs/command-builder.html#id=l_fail"
+        },
+        {
+          "label": "コマンド組み立て：失敗の送信元を数える",
+          "url": "docs/command-builder.html#id=l_failip"
+        },
+        {
+          "label": "コマンド組み立て：最近のログイン履歴",
+          "url": "docs/command-builder.html#id=l_last"
+        },
+        {
+          "label": "コマンド組み立て：SSHの公開鍵の一覧",
+          "url": "docs/command-builder.html#id=b_ssh"
+        },
+        {
+          "label": "コマンド組み立て：sudoの利用履歴",
+          "url": "docs/command-builder.html#id=b_sudo"
+        },
+        {
+          "label": "コマンド組み立て：ファイアウォールの規則",
+          "url": "docs/command-builder.html#id=b_fw"
+        },
+        {
+          "label": "ログの集計画面",
+          "url": "docs/log-summary.html"
+        }
+      ]
+    },
+    {
+      "id": "L80",
+      "level": "応用",
+      "title": "事例4｜「つながらない」を、六段階で切り分ける",
+      "minutes": 4,
+      "domains": [
+        "NW",
+        "SV",
+        "OP"
+      ],
+      "script": "この講義は、つながらない、という問い合わせを、順に切り分ける事例です。\n\n場面は、こうです。社内のウェブアプリに、朝から、つながりません。\n\n一つ目。名前が引けるか。名前解決の項目で、アプリの名前を調べます。引けなければ、ディー・エヌ・エスの問題です。引けたら、返ってきたアドレスが、いつものものか、確かめます。\n\n二つ目。ポートにつながるか。ポートの疎通の項目で、四百四十三番を試します。結果の読み方です。つながれば、サーバーは生きています。すぐに拒否されたら、サービスが止まっています。時間がかかって失敗なら、途中の経路か、ファイアウォールです。\n\n三つ目。ウェブとして応答するか。応答の確認で、状態コードを見ます。二百なら正常。五百番台なら、アプリ側の問題です。\n\n四つ目。サーバー側で、待ち受けているか。リナックスなら、待ち受けポートの一覧に、四百四十三があるかを見ます。\n\n五つ目。証明書の期限です。期限切れは、朝になって突然起きる、よくある原因です。\n\n六つ目。ファイアウォールの許可ルールです。最近の変更がないかも、確認します。\n\n番号の順に進めば、どの層の問題かが、必ず絞れます。",
+      "scriptEn": "This lecture is a case study on narrowing down a report that says it will not connect.\n\nThe situation: an internal web application has been unreachable since morning.\n\nStep one: does the name resolve? Look up the application's name. If it does not resolve, it is a DNS problem. If it does, check whether the returned address is the usual one.\n\nStep two: can you reach the port? Try port four four three. How to read the result: if it connects, the server is alive. If it is refused immediately, the service is stopped. If it fails after a long wait, suspect the route or a firewall.\n\nStep three: does it answer as a web service? Look at the status code. Two hundred is normal. In the five hundreds, the problem is on the application side.\n\nStep four: on the server, is it listening? On Linux, look for port four four three in the list of listening ports.\n\nStep five: the certificate expiry. An expired certificate is a classic cause that appears suddenly in the morning.\n\nStep six: the firewall allow rules. Also check for recent changes.\n\nIf you go in numerical order, you can always narrow down which layer is at fault.",
+      "links": [
+        {
+          "label": "コマンド組み立て：名前解決（DNS）",
+          "url": "docs/command-builder.html#id=dns"
+        },
+        {
+          "label": "コマンド組み立て：ポートにつながるか",
+          "url": "docs/command-builder.html#id=tnc"
+        },
+        {
+          "label": "コマンド組み立て：Webの応答を確認",
+          "url": "docs/command-builder.html#id=head"
+        },
+        {
+          "label": "コマンド組み立て：待ち受けているポート（Linux）",
+          "url": "docs/command-builder.html#id=l_listen"
+        },
+        {
+          "label": "コマンド組み立て：証明書の期限",
+          "url": "docs/command-builder.html#id=f_cert"
+        },
+        {
+          "label": "コマンド組み立て：許可している受信ルール",
+          "url": "docs/command-builder.html#id=f_fw"
+        }
+      ]
+    },
+    {
+      "id": "L81",
+      "level": "応用",
+      "title": "事例5｜調べた結果を、記録して、報告する",
+      "minutes": 4,
+      "domains": [
+        "OP",
+        "SC",
+        "SV"
+      ],
+      "script": "この講義は、調べた結果を、記録して、報告するまでの事例です。調べるだけでは、仕事は終わりません。\n\n場面は、こうです。さきほどの調査が終わり、上司に報告します。\n\n一つ目。調べた手順を、記録に残します。記録の関数を使うと、時刻、実行したユーザー、コマンド、出力が、一つのファイルになります。ファイルのハッシュも、控えに書かれます。\n\n二つ目。記録を整理します。記録の整理画面を開いて、ファイルを読み込みます。控えのファイルも一緒に選ぶと、一致か、不一致かが出ます。不一致なら、書き換えられた疑いがあります。\n\n三つ目。数を集計します。ログの集計画面に貼ると、失敗の多いユーザーと送信元が、すぐに分かります。\n\n四つ目。報告を書きます。型は、五行です。一行目、結論。二行目、根拠。三行目、影響の範囲。四行目、いま取った対応。五行目、次にやること。\n\n例です。結論、不正なログオンの試行はありましたが、成功は確認していません。根拠、失敗が百二十回、成功はゼロ。影響、なし。対応、送信元を遮断。次、来週、再確認。\n\n結論から書く。これだけで、報告は、ぐっと伝わります。",
+      "scriptEn": "This lecture is a case study on recording your results and reporting them. Investigating alone does not finish the job.\n\nThe situation: the earlier investigation is done, and you must report to your manager.\n\nStep one: record your procedure. With the record function, the time, the user, the command, and the output go into one file. The hash of the file is written to the manifest.\n\nStep two: organize the records. Open the records page and load the files. If you also select the manifest, it shows match or mismatch. A mismatch suggests the file may have been altered.\n\nStep three: tally the numbers. Paste the log into the log summary page, and the users and sources with the most failures appear at once.\n\nStep four: write the report. Use five lines. Line one, the conclusion. Line two, the evidence. Line three, the scope of impact. Line four, the action taken now. Line five, what comes next.\n\nAn example: Conclusion, there were attempts at unauthorized logon, but no success was confirmed. Evidence, one hundred twenty failures and zero successes. Impact, none. Action, the source was blocked. Next, recheck next week.\n\nWrite the conclusion first. That alone makes a report much clearer.",
+      "links": [
+        {
+          "label": "記録の整理画面",
+          "url": "docs/records.html"
+        },
+        {
+          "label": "ログの集計画面",
+          "url": "docs/log-summary.html"
+        },
+        {
+          "label": "コマンド組み立て：ファイルのハッシュ",
+          "url": "docs/command-builder.html#id=hash"
+        },
+        {
+          "label": "コマンド組み立て：ログの消去を探す",
+          "url": "docs/command-builder.html#id=clr"
+        }
+      ]
+    },
+    {
+      "id": "L82",
+      "level": "応用",
+      "title": "事例6｜同じ集計を、三つの方法でやってみる",
+      "minutes": 4,
+      "domains": [
+        "DB",
+        "OP",
+        "SV"
+      ],
+      "script": "この講義は、同じ集計を、エス・キュー・エル、パワーシェル、パイソンの三つでやってみる事例です。table-pad の、構文ブロックを開いて、聞いてください。\n\n場面は、こうです。注文のシー・エス・ヴイ・ファイルがあります。部署ごとの件数を、多い順に見たい。\n\n一つ目、エス・キュー・エルです。部署の列を選び、件数を数え、部署でグループ分けし、件数の多い順に並べます。構文ブロックでは、型を選び、表の名前と列の名前を入れるだけです。\n\n二つ目、パワーシェルです。シー・エス・ヴイを読み込み、部署でグループ分けし、件数の多い順に並べます。組み立て画面でも、同じ順で、部品を積めます。\n\n三つ目、パイソンです。標準の、シー・エス・ヴイの読み込みと、数える道具を使います。五行ほどで書けます。\n\n大事なのは、答え合わせです。三つの方法で、合計が同じか確かめます。合計が、元の行数と一致するか。ここがずれたら、空の行や、全角の空白を疑います。\n\nどれが一番良いかは、場面で決まります。表に取り込むならエス・キュー・エル。サーバーなら、パワーシェルかパイソン。同じ結果を、別の方法で確かめられることが、一番の強みです。",
+      "scriptEn": "This lecture is a case study that does the same tally in three ways: SQL, PowerShell, and Python. Please open the syntax blocks in table-pad and listen.\n\nThe situation: you have a CSV file of orders, and you want the count per department, largest first.\n\nFirst, SQL. Select the department column, count the rows, group by department, and sort by the count in descending order. In the syntax blocks, you just choose the template and enter the table name and column names.\n\nSecond, PowerShell. Import the CSV, group by department, and sort by count in descending order. In the command builder, you can stack the parts in the same order.\n\nThird, Python. Use the standard CSV reader and the counting tool. It takes about five lines.\n\nWhat matters is checking the answers. Confirm that the totals are the same in all three, and that the total matches the number of rows. If it does not, suspect blank rows or full width spaces.\n\nWhich one is best depends on the situation. SQL when loading into a table; PowerShell or Python on a server. Being able to confirm the same result by another method is the greatest strength.",
+      "links": [
+        {
+          "label": "table-pad（構文ブロック）",
+          "url": "https://norinori-jan.github.io/table-pad/"
+        },
+        {
+          "label": "コマンド組み立て：ファイルのハッシュ",
+          "url": "docs/command-builder.html#id=hash"
+        }
+      ]
     }
   ]
 }

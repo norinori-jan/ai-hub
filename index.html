@@ -1966,6 +1966,11 @@ window.__ah={get PACK(){return PACK},get PKD(){return PKD},get MINED(){return MI
     const l=lessons[index];select.value=String(index);
     body.textContent=l.script;
     status.textContent=(index+1)+' / '+lessons.length+'｜'+l.level+'｜約'+l.minutes+'分｜関連：'+l.domains.join('・');
+    let lk=document.getElementById('lectureLinks');
+    if(!lk){lk=document.createElement('div');lk.id='lectureLinks';lk.style.cssText='margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;align-items:center';status.insertAdjacentElement('afterend',lk)}
+    lk.textContent='';
+    if(Array.isArray(l.links)&&l.links.length){const t=document.createElement('span');t.className='dim';t.textContent='この講義で使う画面：';lk.appendChild(t);
+      l.links.forEach(x=>{if(!x||typeof x.url!=='string'||!/^(docs\/|https:\/\/norinori-jan\.github\.io\/)/.test(x.url))return;const a=document.createElement('a');a.href=x.url;a.textContent=String(x.label||x.url);a.style.cssText='color:var(--ac);border:1px solid var(--line,#2a2f3d);border-radius:99px;padding:3px 10px;font-size:13px;text-decoration:none';lk.appendChild(a)})}
     renderCatalog();
   }
   function stop(){if(supported)speechSynthesis.cancel();playing=false;parts=[];partIndex=0}

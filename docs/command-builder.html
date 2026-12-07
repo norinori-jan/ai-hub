@@ -397,6 +397,7 @@ paintChips();list(T,$('listTpl'),'すべて');list(F,$('listFn'),'すべて');
 $('pSrc').innerHTML=SRC.map(function(s,i){return '<option value="'+i+'">'+s.n+'｜'+s.desc+'</option>'}).join('');
 $('pAdd').innerHTML=STG.map(function(s){return '<button class="btn" data-add="'+s.k+'">＋ '+s.t+'</button>'}).join('');
 render();
+try{var hm=/[#&]id=([A-Za-z0-9_]+)/.exec(location.hash);if(hm&&T.concat(F).some(function(x){return x.id===hm[1]}))pick(hm[1])}catch(e){}
 // test hook (read-only)
 window.__hub={T:T,F:F,SRC:SRC,pick:pick,build:function(){return lastRes&&lastRes.map(function(x){return x.text}).join(' ')},copyText:function(){return $('copy').dataset.text}};
 })();
