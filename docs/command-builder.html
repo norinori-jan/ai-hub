@@ -27,6 +27,16 @@ ol.ex{margin:6px 0;padding-left:1.4em;font-size:14px}ol.ex code{color:var(--ac)}
 .stage{display:flex;gap:6px;flex-wrap:wrap;align-items:flex-end;padding:8px;border:1px dashed var(--line);border-radius:8px;margin:6px 0}
 .stage>div{flex:1 1 120px}.stage .sm{flex:0 0 auto}
 .hide{display:none}
+/* contrast fix: command areas are always a dark panel with light text */
+:root{color-scheme:light dark;--code-bg:#0b1220;--code-tx:#f3f6fc;--code-line:#3a4660;--k-cmd:#8ec5ff;--k-prm:#ffd37a;--k-val:#6fe3ae;--k-pipe:#c5cce0}
+pre,pre.out,textarea{background:var(--code-bg)!important;color:var(--code-tx)!important;border-color:var(--code-line)!important}
+pre *,pre.out *{color:inherit}
+pre .tk.cmd{color:var(--k-cmd)!important}pre .tk.prm{color:var(--k-prm)!important}pre .tk.val{color:var(--k-val)!important}pre .tk.pipe{color:var(--k-pipe)!important}
+pre .tk.sel{background:rgba(142,197,255,.28)!important;border-bottom-color:var(--k-cmd)!important}
+code{background:#232a3a;color:#f3f6fc!important;padding:1px 5px;border-radius:4px}
+@media (prefers-color-scheme:light){code{background:#e1e8f5;color:#10213a!important}}
+.cmd{background:var(--code-bg);color:var(--k-prm)!important;padding:2px 6px;border-radius:6px}
+::placeholder{color:var(--dim);opacity:1}
 </style></head><body><main>
 <h1>🧩 コマンド組み立て</h1>
 <p class="dim">項目を選ぶと、PowerShellコマンドが組み立てられます。各部分をタップすると意味が出ます。<span class="b r">読取</span>は状態を見るだけ、<span class="b w">変更</span>は取り消しにくい操作です。この画面では、コマンドを実行しません。コピーして、権限のある環境で使ってください。内容は一般的な参考で、公式文書と社内手順を優先します。出力に個人情報が入ることがあります。</p>

@@ -18,6 +18,16 @@ input[type=search]{width:100%;box-sizing:border-box;padding:10px;border:1px soli
 pre{margin:6px 0;padding:10px;background:var(--bg);border:1px solid var(--line);border-radius:8px;overflow-x:auto;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}
 .cmd{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;color:var(--gold);overflow-wrap:anywhere}
 .meta{font-size:13px;color:var(--dim)}
+/* contrast fix: command areas are always a dark panel with light text */
+:root{color-scheme:light dark;--code-bg:#0b1220;--code-tx:#f3f6fc;--code-line:#3a4660;--k-cmd:#8ec5ff;--k-prm:#ffd37a;--k-val:#6fe3ae;--k-pipe:#c5cce0}
+pre,pre.out,textarea{background:var(--code-bg)!important;color:var(--code-tx)!important;border-color:var(--code-line)!important}
+pre *,pre.out *{color:inherit}
+pre .tk.cmd{color:var(--k-cmd)!important}pre .tk.prm{color:var(--k-prm)!important}pre .tk.val{color:var(--k-val)!important}pre .tk.pipe{color:var(--k-pipe)!important}
+pre .tk.sel{background:rgba(142,197,255,.28)!important;border-bottom-color:var(--k-cmd)!important}
+code{background:#232a3a;color:#f3f6fc!important;padding:1px 5px;border-radius:4px}
+@media (prefers-color-scheme:light){code{background:#e1e8f5;color:#10213a!important}}
+.cmd{background:var(--code-bg);color:var(--k-prm)!important;padding:2px 6px;border-radius:6px}
+::placeholder{color:var(--dim);opacity:1}
 </style></head><body><main>
 <h1>🗂 記録の整理</h1>
 <p class="dim">Hub-Record（PowerShell）や hub_record（bash）で保存した記録ファイルを読み込み、一覧・検索・ハッシュの照合をします。ファイルはこの画面の中だけで読まれ、外へは送られません。記録には個人情報が含まれることがあります。共有する端末や画面には出さないでください。</p>

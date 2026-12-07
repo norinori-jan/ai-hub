@@ -1,5 +1,5 @@
 /* AI-HUB offline-first service worker */
-const CACHE_NAME = 'ai-hub-offline-v22';
+const CACHE_NAME = 'ai-hub-offline-v23';
 const APP_FILES = [
   './',
   './index.html',

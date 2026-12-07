@@ -13,6 +13,16 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{border-bottom:1px
 td.n{text-align:right;width:4.5em;font-variant-numeric:tabular-nums}
 .bar{height:8px;background:var(--ac);border-radius:4px;min-width:2px}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .hrs{display:flex;align-items:flex-end;gap:2px;height:70px}.hrs div{flex:1;background:var(--ac);min-height:1px;border-radius:2px 2px 0 0}
+/* contrast fix: command areas are always a dark panel with light text */
+:root{color-scheme:light dark;--code-bg:#0b1220;--code-tx:#f3f6fc;--code-line:#3a4660;--k-cmd:#8ec5ff;--k-prm:#ffd37a;--k-val:#6fe3ae;--k-pipe:#c5cce0}
+pre,pre.out,textarea{background:var(--code-bg)!important;color:var(--code-tx)!important;border-color:var(--code-line)!important}
+pre *,pre.out *{color:inherit}
+pre .tk.cmd{color:var(--k-cmd)!important}pre .tk.prm{color:var(--k-prm)!important}pre .tk.val{color:var(--k-val)!important}pre .tk.pipe{color:var(--k-pipe)!important}
+pre .tk.sel{background:rgba(142,197,255,.28)!important;border-bottom-color:var(--k-cmd)!important}
+code{background:#232a3a;color:#f3f6fc!important;padding:1px 5px;border-radius:4px}
+@media (prefers-color-scheme:light){code{background:#e1e8f5;color:#10213a!important}}
+.cmd{background:var(--code-bg);color:var(--k-prm)!important;padding:2px 6px;border-radius:6px}
+::placeholder{color:var(--dim);opacity:1}
 </style></head><body><main>
 <h1>📊 ログの集計</h1>
 <p class="dim">書き出したログ（Windowsは <code>Get-WinEvent | Export-Csv</code> の結果、Linuxは auth.log や secure の抜粋）を貼るか読み込むと、失敗の多いユーザー・送信元・時間帯を集計します。処理はこの画面の中だけで、外へは送られません。ログには個人情報や IP アドレスが含まれます。</p>
