@@ -1128,6 +1128,10 @@
         {
           "label": "コマンド組み立て：ログの消去を探す",
           "url": "docs/command-builder.html#id=clr"
+        },
+        {
+          "label": "この講義の演習 E1",
+          "url": "docs/exercises.html#E1"
         }
       ]
     },
@@ -1175,6 +1179,10 @@
         {
           "label": "コマンド組み立て：ファイルのハッシュ",
           "url": "docs/command-builder.html#id=hash"
+        },
+        {
+          "label": "この講義の演習 E2",
+          "url": "docs/exercises.html#E2"
         }
       ]
     },
@@ -1218,6 +1226,10 @@
         {
           "label": "ログの集計画面",
           "url": "docs/log-summary.html"
+        },
+        {
+          "label": "この講義の演習 E3",
+          "url": "docs/exercises.html#E3"
         }
       ]
     },
@@ -1257,6 +1269,10 @@
         {
           "label": "コマンド組み立て：許可している受信ルール",
           "url": "docs/command-builder.html#id=f_fw"
+        },
+        {
+          "label": "この講義の演習 E4",
+          "url": "docs/exercises.html#E4"
         }
       ]
     },
@@ -1288,6 +1304,10 @@
         {
           "label": "コマンド組み立て：ログの消去を探す",
           "url": "docs/command-builder.html#id=clr"
+        },
+        {
+          "label": "この講義の演習 E5",
+          "url": "docs/exercises.html#E5"
         }
       ]
     },
@@ -1311,6 +1331,10 @@
         {
           "label": "コマンド組み立て：ファイルのハッシュ",
           "url": "docs/command-builder.html#id=hash"
+        },
+        {
+          "label": "この講義の演習 E6",
+          "url": "docs/exercises.html#E6"
         }
       ]
     }

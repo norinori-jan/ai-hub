@@ -3,6 +3,7 @@
   "version": 1,
   "builtAt": "2026-11-30",
   "items": [
+    {"id":"ex:cases","source":"audio-lecture","title":"演習の画面","body":"講義L77からL82の事例を、データを用意して順に解く画面。ログ、居座り、接続、記録、集計の事例と小問。","tags":[],"updatedAt":"2026-12-08","confidential":false,"sourceId":"ex-cases","sourceUrl":""},
     {"id":"ah:cors","source":"sample","title":"CORSエラー","body":"CORSはブラウザのオリジン間リソース共有の制約です。サーバーの許可ヘッダー、リクエスト元、プリフライト、プロキシ設定を確認します。","tags":["CORS","ネットワーク","ブラウザ"],"updatedAt":"2026-11-30","confidential":false},
     {"id":"ah:dns","source":"sample","title":"DNSとnslookup","body":"サイト名が引けているか確認するにはDNSの問い合わせを使います。Windowsではnslookupで名前解決を確認します。","tags":["DNS","nslookup","ネットワーク"],"updatedAt":"2026-11-30","confidential":false},
     {"id":"ah:401","source":"sample","title":"401とベアラートークン","body":"401は認証が必要、403は認証後の権限不足を表します。ベアラートークン、ヘッダー、期限、有効な認証を確認します。","tags":["401","403","認証","ベアラートークン"],"updatedAt":"2026-11-30","confidential":false},
