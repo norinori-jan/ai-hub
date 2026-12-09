@@ -198,6 +198,28 @@ CL('c_inbox','Exchange Online：受信ルールの確認','Exchange Online Power
  {s:'Get-InboxRule',n:'受信ルールの一覧',c:'cmd'},{s:'-Mailbox {{user}}',n:'対象のメールボックス',c:'prm'},{s:'|',n:'つなぐ',c:'pipe'},{s:'Select-Object Name, Enabled, ForwardTo, ForwardAsAttachmentTo, RedirectTo, DeleteMessage',n:'転送・リダイレクト・削除に関する項目',c:'cmd'}])
 ];
 TL.concat(TC).forEach(function(x){T.push(x)});
+var DK=function(id,t,d,params,parts){return{g:'Docker',id:id,t:t,risk:'R',plat:'Docker（bash）',d:d,params:params,parts:parts,noWrap:true}};
+var NX=function(id,t,d,params,parts){return{g:'ネットワーク',id:id,t:t,risk:'R',plat:'Linux（bash）',d:d,params:params,parts:parts,noWrap:true}};
+var DKL=[
+DK('dk_ps','コンテナの一覧（止まったものも）','動いているものと、止まったものの状態。再起動を繰り返していないか。',[],[{s:'docker ps',n:'コンテナの一覧',c:'cmd'},{s:'-a',n:'止まっているものも含める',c:'prm'}]),
+DK('dk_state','コンテナの状態と終了コード','状態・終了コード・メモリ不足による停止・再起動の回数。137は強制終了（メモリ不足が多い）。',[P('name','コンテナ名','host','app')],[
+ {s:'docker inspect',n:'コンテナの詳細情報',c:'cmd'},{s:'{{name}}',n:'対象のコンテナ',c:'prm'},{s:'|',n:'つなぐ',c:'pipe'},{s:"grep -E '\"(Status|ExitCode|OOMKilled|RestartCount|Error)\"'",n:'状態に関わる行だけを残す',c:'cmd'}]),
+DK('dk_logs','コンテナのログ','最後のN行を時刻つきで。止まる直前の行が手がかり。',[P('name','コンテナ名','host','app'),P('n','行数','num',50,{min:1,max:5000})],[
+ {s:'docker logs',n:'コンテナのログを表示',c:'cmd'},{s:'--timestamps',n:'各行に時刻をつける',c:'prm'},{s:'--tail {{n}}',n:'末尾の{{n}}行',c:'prm'},{s:'{{name}}',n:'対象のコンテナ',c:'prm'}]),
+DK('dk_stats','使っているメモリとCPU','いま、どれだけ使っているか。上限に張り付いていないか。',[],[{s:'docker stats',n:'使用量の表示',c:'cmd'},{s:'--no-stream',n:'一度だけ表示して終わる',c:'prm'}]),
+DK('dk_port','公開しているポート','コンテナのどのポートが、ホストのどこに公開されているか。',[P('name','コンテナ名','host','app')],[{s:'docker port',n:'ポートの対応を表示',c:'cmd'},{s:'{{name}}',n:'対象のコンテナ',c:'prm'}]),
+DK('dk_top','コンテナの中で動いているプロセス','中で何が動いているか。見覚えのないものがないか。',[P('name','コンテナ名','host','app')],[{s:'docker top',n:'中のプロセス一覧',c:'cmd'},{s:'{{name}}',n:'対象のコンテナ',c:'prm'}]),
+DK('dk_df','ディスクの使用量','イメージ・コンテナ・ボリュームが使っている容量。',[],[{s:'docker system df',n:'Dockerが使っている容量',c:'cmd'}]),
+DK('dk_img','イメージの一覧','どのイメージが、いつ作られたか。想定外のイメージがないか。',[],[{s:'docker images',n:'イメージの一覧',c:'cmd'},{s:'--digests',n:'内容を示すダイジェストも出す',c:'prm'}])
+,
+NX('n_deny','拒否された通信の送信元を数える','ファイアウォールの拒否ログ（SRC=の形式）から、送信元ごとの回数。',[P('log','ログの場所','sel','/var/log/syslog',{opts:['/var/log/syslog','/var/log/messages','/var/log/kern.log']}),P('n','上位の件数','num',20,{min:1,max:500})],[
+ {s:'sudo grep -a',n:'拒否の行を探す',c:'cmd'},{s:"'DENY'",n:'拒否（DENY）の行',c:'val'},{s:'{{log}}',n:'ログのファイル',c:'prm',raw:true},{s:'|',n:'つなぐ',c:'pipe'},{s:"grep -o 'SRC=[0-9.]*'",n:'送信元の部分だけを取り出す',c:'cmd'},{s:'|',n:'つなぐ',c:'pipe'},{s:'sort | uniq -c',n:'同じものを数える',c:'cmd'},{s:'|',n:'つなぐ',c:'pipe'},{s:'sort -rn',n:'多い順',c:'cmd'},{s:'|',n:'つなぐ',c:'pipe'},{s:'head -n {{n}}',n:'上位{{n}}件',c:'cmd'}]),
+NX('n_flap','回線の上がり下がり','リンクが落ちて戻る行。短い間隔で繰り返すなら、ケーブルや機器の不調。',[P('log','ログの場所','sel','/var/log/syslog',{opts:['/var/log/syslog','/var/log/messages','/var/log/kern.log']}),P('n','表示する行数','num',30,{min:1,max:5000})],[
+ {s:'sudo grep -a -i',n:'大文字小文字を区別せず探す',c:'cmd'},{s:"-E 'link (is )?(up|down)'",n:'リンクの上がり下がりの行',c:'val'},{s:'{{log}}',n:'ログのファイル',c:'prm',raw:true},{s:'|',n:'つなぐ',c:'pipe'},{s:'tail -n {{n}}',n:'末尾の{{n}}行（新しい側）',c:'cmd'}]),
+NX('n_sev','重大度の高い行','緊急・警報・重大・エラーの行だけ。',[P('log','ログの場所','sel','/var/log/syslog',{opts:['/var/log/syslog','/var/log/messages']}),P('n','表示する行数','num',50,{min:1,max:5000})],[
+ {s:'sudo grep -a -i',n:'大文字小文字を区別せず探す',c:'cmd'},{s:"-E 'emerg|alert|crit|err'",n:'重大度の高い印',c:'val'},{s:'{{log}}',n:'ログのファイル',c:'prm',raw:true},{s:'|',n:'つなぐ',c:'pipe'},{s:'tail -n {{n}}',n:'末尾の{{n}}行（新しい側）',c:'cmd'}])
+];
+DKL.forEach(function(x){T.push(x)});
 var FB=function(id,t,d,params,parts){return{id:id,t:t,risk:'R',d:d,params:params,parts:parts,kind:'bfn',noWrap:true}};
 var FL=[
 FB('b_fail','hub_failed_logins｜SSH失敗の送信元を集計','上位N件。',[P('n','上位の件数','num',20,{min:1,max:500})],[{s:'hub_failed_logins',n:'失敗ログインを送信元別に集計',c:'cmd'},{s:'{{n}}',n:'上位の件数',c:'prm',raw:true}]),

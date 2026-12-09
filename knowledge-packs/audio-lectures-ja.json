@@ -1337,6 +1337,131 @@
           "url": "docs/exercises.html#E6"
         }
       ]
+    },
+    {
+      "id": "L83",
+      "level": "応用",
+      "title": "事例7｜コンテナが、落ち続ける",
+      "minutes": 4,
+      "domains": [
+        "OP",
+        "SV",
+        "NW"
+      ],
+      "script": "この講義は、コンテナが落ち続ける問い合わせを、順に調べる事例です。コマンド組み立て画面を開いて、聞いてください。自分が管理している環境だけで行います。\n\n場面は、こうです。ウェブの注文画面が、朝から不安定です。裏で動いているエーピーアイのコンテナが、繰り返し再起動しているようです。\n\n一つ目。一覧を見ます。コンテナの一覧の項目で、止まったものも含めて表示します。状態の欄に、再起動中、と出ているものが、問題の本命です。他のコンテナが、稼働中なら、問題は一つに絞れます。\n\n二つ目。状態と終了コードを見ます。終了コードが百三十七なら、強制終了の印です。メモリ不足の停止という項目が、真なら、メモリが足りなくなって、止められたことが分かります。再起動の回数も、ここで見ます。\n\n三つ目。メモリの使用量を見ます。上限に、張り付いていれば、原因はほぼ確定です。他のコンテナに、余裕があるかも、あわせて見ます。\n\n四つ目。ログを見ます。止まる直前の行が、手がかりです。エラーの行がなくても、慌てないでください。強制終了では、アプリがエラーを書く間がありません。増え続ける処理が、途切れた場所を探します。\n\n五つ目。直し方です。すぐできるのは、メモリの上限を増やすこと。根本は、アプリ側で、使う量に上限を設けることです。直したあとは、使用量が安定し、再起動が止まったかを、確かめます。\n\n最後に、一つだけ注意です。再起動を繰り返すコンテナは、ログが流れて、消えます。作り直す前に、必ず、ログを保存してください。",
+      "scriptEn": "This lecture is a case study on investigating a container that keeps going down. Please open the command builder and follow along. Use it only in environments you manage.\n\nThe situation: the web ordering screen has been unstable since morning. An API container running behind it seems to restart again and again.\n\nStep one: look at the list. In the container list item, show stopped containers too. A container whose status says restarting is the main suspect. If the others are running normally, the problem narrows down to one.\n\nStep two: look at the state and the exit code. An exit code of one three seven is the mark of a forced kill. If the out of memory flag is true, it was stopped because it ran out of memory. The restart count is shown here as well.\n\nStep three: look at memory usage. If it is stuck at the limit, the cause is almost certain. Also check whether the other containers have room.\n\nStep four: look at the logs. The lines just before it stopped are the clue. Even without an error line, do not panic. In a forced kill, the application has no time to write an error. Look for the place where a growing task was cut off.\n\nStep five: the fix. The quick fix is to raise the memory limit. The root fix is to put an upper bound on what the application uses. After fixing, confirm that usage is stable and the restarts have stopped.\n\nOne last caution. A container that keeps restarting loses its logs as they scroll away. Before you recreate it, always save the logs.",
+      "links": [
+        {
+          "label": "コマンド組み立て：コンテナの一覧",
+          "url": "docs/command-builder.html#id=dk_ps"
+        },
+        {
+          "label": "コマンド組み立て：コンテナの状態と終了コード",
+          "url": "docs/command-builder.html#id=dk_state"
+        },
+        {
+          "label": "コマンド組み立て：コンテナのログ",
+          "url": "docs/command-builder.html#id=dk_logs"
+        },
+        {
+          "label": "コマンド組み立て：使っているメモリとCPU",
+          "url": "docs/command-builder.html#id=dk_stats"
+        },
+        {
+          "label": "コマンド組み立て：公開しているポート",
+          "url": "docs/command-builder.html#id=dk_port"
+        },
+        {
+          "label": "コマンド組み立て：ディスクの使用量",
+          "url": "docs/command-builder.html#id=dk_df"
+        },
+        {
+          "label": "この講義の演習 E7",
+          "url": "docs/exercises.html#E7"
+        }
+      ]
+    },
+    {
+      "id": "L84",
+      "level": "応用",
+      "title": "事例8｜クラウドで、誰が何を変えたか",
+      "minutes": 4,
+      "domains": [
+        "SC",
+        "OP",
+        "SV"
+      ],
+      "script": "この講義は、クラウドの監査ログから、誰が何を変えたかを追う事例です。コマンド組み立て画面を開いて、聞いてください。クラウドの項目は、実際の環境で未検証です。公式の最新の仕様を、確認してください。\n\n場面は、こうです。夜中に、クラウドの設定が変わったようだと、管理者から連絡が来ました。\n\n監査ログは、いつ、誰が、どこから、何をしたか、を残す記録です。見るのは、この四つです。\n\n一つ目。誰が。夜中に操作したユーザーを探します。開発用の一時ユーザーのように、普段は使われない名前なら、要注意です。\n\n二つ目。どこから。普段の接続元は、社内のアドレスです。それとは違う、外部のアドレスから、しかも、多要素認証なしでログインしていたら、なりすましを疑います。\n\n三つ目。何を。注目するのは、二つです。アクセスキーの作成。これは、長く使える合鍵が、できたことを意味します。そして、セキュリティグループの変更。二十二番を、全世界に開放していたら、管理用の入口が、外から見える状態です。\n\n四つ目。作られたキーが、使われたか。別の外部アドレスから、ストレージのデータを、大量に取得していたら、持ち出しの疑いが強くなります。\n\n見つけたときの順番です。まず、ログを保存します。次に、キーを無効化します。削除は、あとです。そして、全世界への開放を閉じ、一時ユーザーのセッションを無効にして、責任者へ報告します。\n\n再発の防止は、多要素認証の必須化と、長期のキーをやめることです。",
+      "scriptEn": "This lecture is a case study on tracing who changed what in the cloud from its audit log. Please open the command builder and follow along. The cloud items are not verified in a real environment, so please check the latest official specifications.\n\nThe situation: an administrator tells you that cloud settings seem to have changed in the middle of the night.\n\nAn audit log records when, who, from where, and what. You look at four things.\n\nFirst, who. Look for the user who acted overnight. A name that is normally not used, such as a temporary development user, deserves attention.\n\nSecond, from where. The usual source is an internal address. If the login came from a different, external address, and without multi factor authentication, suspect impersonation.\n\nThird, what. Two things stand out. Creating an access key means a long lived master key now exists. And a change to a security group: if port twenty two is opened to the whole world, the management entrance is visible from outside.\n\nFourth, was the new key used? If a large amount of storage data was fetched from yet another external address, the suspicion of data theft becomes strong.\n\nThe order when you find this: first, save the logs. Next, disable the key. Deleting comes later. Then close the opening to the whole world, invalidate the temporary user's sessions, and report to the person in charge.\n\nTo prevent a repeat, require multi factor authentication and stop using long lived keys.",
+      "links": [
+        {
+          "label": "コマンド組み立て：AWS：コンソールログインの履歴",
+          "url": "docs/command-builder.html#id=c_ct"
+        },
+        {
+          "label": "コマンド組み立て：AWS：アクセスキーの最終利用",
+          "url": "docs/command-builder.html#id=c_keyused"
+        },
+        {
+          "label": "コマンド組み立て：AWS：IAMユーザーのアクセスキー",
+          "url": "docs/command-builder.html#id=c_iamkeys"
+        },
+        {
+          "label": "コマンド組み立て：AWS：全世界に開いているセキュリティグループ",
+          "url": "docs/command-builder.html#id=c_sg"
+        },
+        {
+          "label": "コマンド組み立て：AWS：いま誰として操作しているか",
+          "url": "docs/command-builder.html#id=c_sts"
+        },
+        {
+          "label": "記録の整理画面",
+          "url": "docs/records.html"
+        },
+        {
+          "label": "この講義の演習 E8",
+          "url": "docs/exercises.html#E8"
+        }
+      ]
+    },
+    {
+      "id": "L85",
+      "level": "応用",
+      "title": "事例9｜ネットワーク機器のログを、読む",
+      "minutes": 4,
+      "domains": [
+        "NW",
+        "SC",
+        "OP"
+      ],
+      "script": "この講義は、ネットワーク機器のログを読む事例です。ファイアウォールとスイッチの、シスログを使います。ログの集計画面と、コマンド組み立て画面を開いて、聞いてください。\n\n場面は、こうです。夜中の分のログを、取り出しました。何が起きていたかを、三つの目で見ます。\n\n一つ目の目。拒否された通信です。拒否、の行を数え、送信元ごとに集計します。上位の送信元と、狙われたポートを見ます。たとえば、三千三百八十九番、リモートデスクトップが、外から繰り返し探られていたら、偵察です。拒否できているのは、よいことですが、そのポートが、外から届く設定になっていないかを、確認します。必要なら、閉じるか、ブイ・ピー・エヌ経由にします。\n\n二つ目の目。回線の上がり下がりです。リンクが、短い間隔で、下がっては上がるを繰り返していたら、攻撃ではありません。ケーブルやポート、または相手側の機器の不調を、疑います。\n\n三つ目の目。重大度です。緊急、警報、重大、エラーの順に、重い印です。温度が高い、ファンの回転が低い、といった行があれば、機器が止まる前の、警告です。\n\n三つの目で見ると、攻撃の気配と、機器の不調を、分けて考えられます。優先順位は、外に開いているポートの確認、機器の点検、ケーブルの交換、の順です。",
+      "scriptEn": "This lecture is a case study on reading network device logs. We use syslog from a firewall and a switch. Please open the log summary screen and the command builder and follow along.\n\nThe situation: you have pulled the overnight portion of the logs. You look at what happened through three lenses.\n\nThe first lens: denied traffic. Count the deny lines and total them by source. Look at the top source and the targeted port. For example, if port three three eight nine, remote desktop, was probed repeatedly from outside, that is reconnaissance. Being denied is good, but check whether that port is reachable from outside at all. If needed, close it or put it behind a VPN.\n\nThe second lens: link flapping. If a link goes down and up again at short intervals, it is not an attack. Suspect the cable, the port, or the device on the other side.\n\nThe third lens: severity. Emergency, alert, critical, and error are the heavier marks. Lines such as high temperature or low fan speed are warnings before a device stops.\n\nWith these three lenses, you can separate signs of attack from device trouble. The priority is: check ports open to the outside, inspect the devices, and replace the cable, in that order.",
+      "links": [
+        {
+          "label": "コマンド組み立て：拒否された通信の送信元を数える",
+          "url": "docs/command-builder.html#id=n_deny"
+        },
+        {
+          "label": "コマンド組み立て：回線の上がり下がり",
+          "url": "docs/command-builder.html#id=n_flap"
+        },
+        {
+          "label": "コマンド組み立て：重大度の高い行",
+          "url": "docs/command-builder.html#id=n_sev"
+        },
+        {
+          "label": "コマンド組み立て：ポートにつながるか",
+          "url": "docs/command-builder.html#id=tnc"
+        },
+        {
+          "label": "ログの集計画面",
+          "url": "docs/log-summary.html"
+        },
+        {
+          "label": "この講義の演習 E9",
+          "url": "docs/exercises.html#E9"
+        }
+      ]
     }
   ]
 }
