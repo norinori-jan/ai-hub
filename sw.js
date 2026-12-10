@@ -1,5 +1,5 @@
 /* AI-HUB offline-first service worker */
-const CACHE_NAME = 'ai-hub-offline-v27';
+const CACHE_NAME = 'ai-hub-offline-v28';
 const APP_FILES = [
   './',
   './index.html',
@@ -22,6 +22,7 @@ const APP_FILES = [
   './docs/command-builder.html',
   './docs/records.html',
   './docs/log-summary.html',
+  './docs/command-finder.html',
   './docs/exercises.html'
 ];
 const APP_BASE = new URL('./', self.registration.scope);
