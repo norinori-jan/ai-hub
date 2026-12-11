@@ -1,5 +1,5 @@
 /* AI-HUB offline-first service worker */
-const CACHE_NAME = 'ai-hub-offline-v30';
+const CACHE_NAME = 'ai-hub-offline-v31';
 const APP_FILES = [
   './',
   './index.html',
@@ -20,6 +20,7 @@ const APP_FILES = [
   './docs/command-playbook.html',
   './docs/COMMAND-PLAYBOOK-APPLIED.md',
   './docs/command-builder.html',
+  './docs/practice.html',
   './docs/flow-help.html',
   './docs/records.html',
   './docs/log-summary.html',
