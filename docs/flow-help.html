@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>困ったとき見る流れ</title>
+<style>
+:root{--bg:#0f1117;--card:#181b24;--line:#2a2f3d;--tx:#e8eaf0;--dim:#9aa2b5;--ac:#4c9aff;--gold:#f5b83d;--teal:#4fc3b5;--red:#f1556c;--hot:rgba(245,184,61,.14)}
+@media (prefers-color-scheme:light){:root{--bg:#f4f1ea;--card:#fbf9f4;--line:#d9d2c3;--tx:#14213d;--dim:#4f5b73;--ac:#075fc7;--gold:#8a5b00;--teal:#1f7a72;--red:#b3392f;--hot:#fbf1d9}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.7 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif}
+main{max-width:760px;margin:0 auto;padding:12px 14px 90px}
+a{color:var(--ac)}
+.top{position:sticky;top:0;background:var(--bg);padding:8px 0;z-index:5;border-bottom:1px solid var(--line)}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.chip,.btn{min-height:40px;padding:6px 12px;border:1px solid var(--line);border-radius:99px;background:var(--card);color:var(--tx);font:inherit;font-size:14px;cursor:pointer}
+.chip[aria-current=true]{background:var(--ac);color:#fff;border-color:var(--ac)}
+.btn{border-radius:10px;flex:1}.btn.pri{background:var(--ac);color:#fff;border-color:var(--ac)}.btn:disabled{opacity:.4}
+.slide{padding:10px 0}
+.slide.dk{background:#14213d;color:#f4f1ea;border-radius:16px;padding:18px 16px}
+.eyebrow{font-size:13px;font-weight:700;color:var(--teal);letter-spacing:.06em;margin:0}.dk .eyebrow{color:#f2b544}
+h1{font-size:34px;line-height:1.25;margin:10px 0}
+h2{font-size:24px;line-height:1.3;margin:6px 0 14px}
+h3{font-size:18px;margin:2px 0 4px}
+p{margin:6px 0}
+.sub{color:var(--dim)}.dk .sub{color:#c5cddd}
+.lead{font-size:17px}
+.note{color:var(--dim);font-size:14.5px;margin-top:14px}
+.big{font-size:19px;font-weight:700}
+.flow,.cards{display:flex;flex-direction:column;gap:10px;margin:8px 0 12px}
+.step,.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.step.hot{border-color:var(--gold);background:var(--hot)}
+.card.warn{border-color:var(--gold)}.card.danger{border-color:var(--red)}
+.step .n,.card .tag{font-size:13px;font-weight:700;color:var(--teal);margin:0}
+.card.warn .tag{color:var(--gold)}.card.danger .tag{color:var(--red)}
+.step p.t,.card p{font-size:14.5px;color:var(--dim);margin:2px 0 0}
+.flow>.step:not(:last-child)::after{content:"▼";display:block;text-align:center;color:var(--gold);font-size:14px;margin-top:8px;margin-bottom:-6px}
+.tbl{width:100%;border-collapse:collapse;font-size:14px;line-height:1.5}
+.tbl th,.tbl td{text-align:left;vertical-align:top;padding:8px 6px;border-bottom:1px solid var(--line)}
+.tbl th{color:var(--dim);font-weight:700}
+.dk .tbl th{color:#c5cddd}.dk .tbl td{border-color:#2d3a5a}
+.tblwrap{overflow-x:auto}.tbl td:nth-child(2),.tbl th:nth-child(2){min-width:7em}
+.memo{margin-top:12px;font-size:14px;color:var(--dim)}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:8px 14px calc(8px + env(safe-area-inset-bottom))}
+.bar .row{max-width:760px;margin:0 auto;flex-wrap:nowrap}
+.pos{min-width:64px;text-align:center;color:var(--dim);font-size:14px}
+</style></head><body><main>
+<div class="top"><div class="row" id="nav"><button class="chip" type="button" data-go="cover">表紙</button><button class="chip" type="button" data-go="map">地図</button><button class="chip" type="button" data-go="a1">貼る手順</button><button class="chip" type="button" data-go="b1">コマンド</button><button class="chip" type="button" data-go="c1">本にする</button><button class="chip" type="button" data-go="help">早見</button></div></div>
+<div id="slides"><section class="slide dk" id="s-cover" hidden><p class="eyebrow">困ったとき、ここを見る</p>
+<h1>流れスライド</h1>
+<p class="sub">貼り付けブロックの手順／コマンドで困ったとき／原稿を本にする流れ／アプリ全体の地図</p>
+
+<details class="memo"><summary>メモ</summary><p>わからなくなったら、この順に見る。1枚目は表紙、2枚目が全体の地図、3〜6枚目が貼り付けの手順、7〜9枚目がコマンド、10〜12枚目が原稿を本にする流れ、最後が早見表。</p></details></section>
+<section class="slide" id="s-map" hidden><p class="eyebrow">全体の地図</p>
+<h2>4つのアプリは、こう分かれている</h2>
+<div class="cards">
+<div class="card"><p class="tag">読む・書く</p><h3>quick-ref</h3><p>メモ、本棚、推敲、原稿用紙、版の履歴</p></div>
+<div class="card"><p class="tag">表で学ぶ</p><h3>table-pad</h3><p>表、学習表、📓ノート、暗記</p></div>
+<div class="card"><p class="tag">教わる・解く</p><h3>ai-hub</h3><p>講義、演習、やりたいこと検索</p></div>
+<div class="card"><p class="tag">進み具合</p><h3>security-hub</h3><p>演習の完了が、ダッシュボードに出る</p></div>
+</div>
+<p class="lead"><b>つながり</b></p>
+<p class="sub">ai-hub の演習 → security-hub に完了数<br>table-pad のノート → quick-ref に書き出し<br>完成した本 → quick-ref のメモ検索に1件</p>
+<details class="memo"><summary>メモ</summary><p>どのアプリで何をするかの地図。迷ったら、まず「読む・書く」「表」「教わる」「進み具合」のどれかを考える。</p></details></section>
+<section class="slide" id="s-a1" hidden><p class="eyebrow">A　貼り付けブロックの手順</p>
+<h2>貼る前に、3つだけ確かめる</h2>
+<div class="cards">
+<div class="card"><p class="tag">1</p><h3>PowerShell を開く</h3><p>Windows の PC で開く。貼り付けは、iPhone ではできない。</p></div>
+<div class="card"><p class="tag">2</p><h3>正しいフォルダにいる</h3><p>行の頭が <b>PS C:\Users\norin\quick-ref&gt;</b> のように、そのアプリの名前になっているか。</p></div>
+<div class="card"><p class="tag">3</p><h3>ブロックを丸ごとコピー</h3><p>最初の { から最後の } まで。途中で切れると、貼り付けが壊れたと表示される。</p></div>
+</div>
+<p class="note">フォルダが違うときは、<b>cd C:\Users\norin\アプリ名</b> で移ってから貼る。</p>
+<details class="memo"><summary>メモ</summary><p>3つの確認。フォルダ名が違うと、ブロックは何も変えずに止まる。</p></details></section>
+<section class="slide" id="s-a2" hidden><p class="eyebrow">A　貼り付けブロックの手順</p>
+<h2>貼ったあとの流れ</h2>
+<div class="flow">
+<div class="step"><p class="n">1</p><h3>フォルダへ</h3><p class="t">アプリのフォルダで、行の頭を確認</p></div>
+
+<div class="step"><p class="n">2</p><h3>貼って Enter</h3><p class="t">ブロックを丸ごと貼る。すぐ動く</p></div>
+
+<div class="step hot"><p class="n">3</p><h3>最後の1行</h3><p class="t">[OK] なら成功。[NG] なら止まっている</p></div>
+
+<div class="step"><p class="n">4</p><h3>アプリを開き直す</h3><p class="t">完全に閉じて、開く。古い画面が残らない</p></div>
+</div>
+<p class="note"><b>[NG] のほとんどは、ファイルを書き換える前に止まる。</b>焦らず、次の表を見る。</p>
+<details class="memo"><summary>メモ</summary><p>[OK] は成功、[NG] は途中で止まった印。確認の段階で止まった場合は、ファイルは変更されていない。送信（push）の失敗だけは、手元の記録まで進んでいる。</p></details></section>
+<section class="slide" id="s-a3" hidden><p class="eyebrow">A　貼り付けブロックの手順</p>
+<h2>[NG] が出たとき</h2>
+<div class="tblwrap"><table class="tbl">
+<tr><th>出た文</th><th>意味</th><th>することは</th></tr>
+<tr><td>cd into the … folder first</td><td>フォルダが違う</td><td>cd C:\Users\norin\アプリ名 で移り、貼りなおす</td></tr>
+<tr><td>paste is damaged</td><td>貼った文字が切れた</td><td>ブロック全体をコピーし直して貼る</td></tr>
+<tr><td>tracked files have uncommitted changes</td><td>管理中のファイルが変わっている</td><td>下に出た M ファイル名 を、Claude に見せる</td></tr>
+<tr><td>anchor problem</td><td>前のブロックがまだ</td><td>先に前のブロックを貼る</td></tr>
+<tr><td>push failed</td><td>送信に失敗</td><td>画面の指示（git pull --rebase のあと git push）</td></tr>
+</table></div>
+<details class="memo"><summary>メモ</summary><p>よく出るNGの表。ほかに「local is ahead」（手元が先に進んでいる）が出たら、画面に出た指示のとおりにする。迷ったら、画面の最後の数行をそのまま Claude に貼る。</p></details></section>
+<section class="slide" id="s-a4" hidden><p class="eyebrow">A　貼り付けブロックの手順</p>
+<h2>複数あるときの、貼る順番</h2>
+<div class="flow">
+<div class="step"><p class="n">1　quick-ref</p><h3>推敲・本にする</h3><p class="t">quick-ref__draft_lab_paste</p></div>
+
+<div class="step"><p class="n">2　table-pad</p><h3>演習 → ノート</h3><p class="t">E1〜E9 のブロックを先に。そのあと notes_paste</p></div>
+
+<div class="step"><p class="n">3　ai-hub</p><h3>やりたいこと検索</h3><p class="t">command_finder_paste</p></div>
+</div>
+<p class="note">同じアプリのブロックは、<b>新しいファイルほど後</b>。同じ名前のファイルが来たら、前のものと置き換える。</p>
+<details class="memo"><summary>メモ</summary><p>アプリごとにフォルダを移って、1本ずつ貼る。table-pad は、演習のブロックが先でないと、ノートのブロックが失敗することがある。</p></details></section>
+<section class="slide" id="s-b1" hidden><p class="eyebrow">B　コマンドで困ったとき</p>
+<h2>「やりたいこと」から、コマンドを引く</h2>
+<div class="flow">
+<div class="step"><p class="n">1</p><h3>日本語で探す</h3><p class="t">「変更を取り消したい」のように、そのまま書く</p></div>
+
+<div class="step"><p class="n">2</p><h3>空欄を埋める</h3><p class="t">ファイル名などを入れると、コマンドに反映</p></div>
+
+<div class="step hot"><p class="n">3</p><h3>危険度を見る</h3><p class="t">「消える・戻せない」は、打つ前に対象を確認</p></div>
+
+<div class="step"><p class="n">4</p><h3>コピーして実行</h3><p class="t">空欄が残っていないか確認してから</p></div>
+</div>
+<p class="note">場所：ai-hub のトップ →「🔎 やりたいこと検索」。Git・PowerShell・JavaScript・SQL の150項目。</p>
+<details class="memo"><summary>メモ</summary><p>探す、埋める、危険度を見る、コピーする。この順。言い換えても出る（消す／削除など）。</p></details></section>
+<section class="slide" id="s-b2" hidden><p class="eyebrow">B　コマンドで困ったとき</p>
+<h2>危険度の3段階と、打つ前の習慣</h2>
+<div class="cards">
+<div class="card"><p class="tag">見るだけ</p><h3>安全</h3><p>状態や一覧を見る。何も変わらない。例：git status</p></div>
+<div class="card warn"><p class="tag">変更する</p><h3>注意</h3><p>ファイルや履歴が変わる。戻せることが多い。例：git commit</p></div>
+<div class="card danger"><p class="tag">消える・戻せない</p><h3>危険</h3><p>実行すると、元に戻せない。例：Remove-Item、DELETE</p></div>
+</div>
+<p class="lead"><b>危険なものを打つ前に</b></p>
+<p class="sub">PowerShell：<b>-WhatIf</b> を付けて、対象だけ表示<br>SQL：同じ WHERE で <b>SELECT</b> して確認し、<b>BEGIN;</b> から始める<br>Git：<b>git status</b> で、いまの状態を見る</p>
+<details class="memo"><summary>メモ</summary><p>消えるものは、先に「何が対象か」を見る。これが一番の安全策。</p></details></section>
+<section class="slide" id="s-b3" hidden><p class="eyebrow">B　コマンドで困ったとき</p>
+<h2>「引ける」から「出てくる」へ</h2>
+<div class="flow">
+<div class="step"><p class="n">1</p><h3>クイズ</h3><p class="t">やりたいことを見て、コマンドを選ぶ・打つ（10問）</p></div>
+
+<div class="step hot"><p class="n">2</p><h3>間違いを記録</h3><p class="t">間違えたものは、苦手に入る</p></div>
+
+<div class="step"><p class="n">3</p><h3>間をあけて出る</h3><p class="t">合うたびに間隔が伸びる。間違えると最初から</p></div>
+</div>
+<p class="big">間隔：1日 → 2日 → 4日 → 8日</p>
+<p class="note">打つ形式で別名（ls など）が×になったら、「自分では合っていた」を押す。記録は、この端末の中だけ。</p>
+<details class="memo"><summary>メモ</summary><p>毎日10問でよい。苦手タブから、苦手だけのクイズも始められる。</p></details></section>
+<section class="slide" id="s-c1" hidden><p class="eyebrow">C　原稿を本にする流れ</p>
+<h2>書いてから、棚にしまうまで</h2>
+<div class="flow">
+<div class="step"><p class="n">1</p><h3>書く</h3><p class="t">新しい原稿を作る。用紙の「✍書く」</p></div>
+
+<div class="step"><p class="n">2</p><h3>推敲</h3><p class="t">段落を直す。🔎チェックで点検</p></div>
+
+<div class="step"><p class="n">3</p><h3>赤入れ</h3><p class="t">訂正案を書き、採用か見送りを選ぶ</p></div>
+
+<div class="step"><p class="n">4</p><h3>用紙で見る</h3><p class="t">原稿用紙か、論文の体裁。印刷もできる</p></div>
+</div>
+<div class="flow">
+<div class="step"><p class="n">5</p><h3>版を残す</h3><p class="t">名前をつけて保存。いつでも戻せる</p></div>
+
+<div class="step hot"><p class="n">6</p><h3>完成にする</h3><p class="t">📚本にする →「📕完成」</p></div>
+
+<div class="step"><p class="n">7</p><h3>棚とタグ</h3><p class="t">棚の名前と、タグを付ける</p></div>
+
+<div class="step"><p class="n">8</p><h3>棚で見る</h3><p class="t">本棚で、棚ごと・タグごとに絞る</p></div>
+</div>
+<details class="memo"><summary>メモ</summary><p>推敲画面の上のタブは、✎推敲、🖍赤入れ、📄用紙、🕘版、📚本にする。順番は目安で、行き来してよい。</p></details></section>
+<section class="slide" id="s-c2" hidden><p class="eyebrow">C　原稿を本にする流れ</p>
+<h2>推敲画面の5つのタブ</h2>
+<div class="tblwrap"><table class="tbl">
+<tr><th>タブ</th><th>やること</th><th>困ったとき</th></tr>
+<tr><td>✎ 推敲</td><td>段落を直す・分ける・つなぐ・消す</td><td>気になる点を、🔎チェックで探す</td></tr>
+<tr><td>🖍 赤入れ</td><td>訂正案を書いて、採用か見送り</td><td>採用は、あとで取り消せる</td></tr>
+<tr><td>📄 用紙</td><td>原稿用紙・論文の体裁で見る・書く</td><td>縦書き・横書き、印刷／PDF</td></tr>
+<tr><td>🕘 版</td><td>版を残す・比べる・戻す</td><td>壊したら、この版から戻す</td></tr>
+<tr><td>📚 本にする</td><td>完成・棚・タグ・メモ検索</td><td>執筆中にいつでも戻せる</td></tr>
+</table></div>
+<details class="memo"><summary>メモ</summary><p>入り口は、読書の上部バーの「✎」。本棚からは「本を選んで推敲」「新しい原稿を書く」。</p></details></section>
+<section class="slide" id="s-c3" hidden><p class="eyebrow">C　原稿を本にする流れ</p>
+<h2>「完成」にすると起こること</h2>
+<div class="cards">
+<div class="card"><p class="tag">1</p><h3>完成版が残る</h3><p>その時点の内容が、「完成版 日付」という名前の版になる。</p></div>
+<div class="card"><p class="tag">2</p><h3>棚に並ぶ</h3><p>本棚で、棚ごとにまとまる。完成・執筆中・タグで絞れる。</p></div>
+<div class="card"><p class="tag">3</p><h3>メモ検索に出る</h3><p>題名・タグ・目次だけが、メモに1件入る。本文は入らない。</p></div>
+</div>
+<p class="note">直したくなったら「✎ 執筆中」に戻す。メモは消え、完成版の版は残る。<br>メモに出したくないときは、「メモ検索にも出す」のチェックを外す。</p>
+<details class="memo"><summary>メモ</summary><p>完成は、いつでも取り消せる。棚・タグ・状態は、この端末の本のデータに入る。</p></details></section>
+<section class="slide dk" id="s-help" hidden><p class="eyebrow">困ったときの早見</p>
+<h2>こんなとき、ここ</h2>
+<div class="tblwrap"><table class="tbl">
+<tr><th>こんなとき</th><th>ここを見る</th></tr>
+<tr><td>貼ったら [NG] が出た</td><td>3〜6枚目（Aの手順と NG の表）</td></tr>
+<tr><td>やりたいことは分かるが、コマンドが出ない</td><td>7〜9枚目（B）。ai-hub の🔎検索</td></tr>
+<tr><td>書いた原稿を、きれいに直したい</td><td>10〜11枚目（C）。✎推敲</td></tr>
+<tr><td>完成した本を、探せるようにしたい</td><td>12枚目。📚本にする</td></tr>
+<tr><td>どのアプリで何をするか分からない</td><td>2枚目（地図）</td></tr>
+</table></div>
+<details class="memo"><summary>メモ</summary><p>迷ったら、画面に出た文をそのまま Claude に貼る。</p></details></section></div>
+<p class="sub" style="margin-top:20px"><a href="../index.html">AI-HUBへ戻る</a> ／ <a href="command-finder.html">やりたいこと検索</a></p>
+</main>
+<div class="bar"><div class="row"><button class="btn" id="prev" type="button">‹ 前へ</button><span class="pos" id="pos"></span><button class="btn pri" id="next" type="button">次へ ›</button></div></div>
+<script>
+(function(){
+var S=[].slice.call(document.querySelectorAll('.slide')),i=0,KEY='aihub-flowhelp-v1';
+var first={cover:0};S.forEach(function(s,k){first[s.id.slice(2)]=k});
+try{var v=parseInt(localStorage.getItem(KEY),10);if(v>=0&&v<S.length)i=v}catch(e){}
+function go(n){i=Math.max(0,Math.min(S.length-1,n));S.forEach(function(s,k){s.hidden=k!==i});
+ document.getElementById('pos').textContent=(i+1)+' / '+S.length;
+ document.getElementById('prev').disabled=i===0;document.getElementById('next').disabled=i===S.length-1;
+ var cur='cover',ks=Object.keys(first);ks.forEach(function(k){if(first[k]<=i)cur=k});
+ [].forEach.call(document.querySelectorAll('#nav .chip'),function(b){b.setAttribute('aria-current',String(b.dataset.go===cur))});
+ try{localStorage.setItem(KEY,String(i))}catch(e){}window.scrollTo(0,0)}
+document.getElementById('prev').onclick=function(){go(i-1)};
+document.getElementById('next').onclick=function(){go(i+1)};
+document.getElementById('nav').onclick=function(e){var b=e.target.closest('button');if(b)go(first[b.dataset.go])};
+var x0=null;document.addEventListener('touchstart',function(e){x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});var y0=0;
+document.addEventListener('touchend',function(e){if(x0==null)return;var dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;x0=null;if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*2)go(i+(dx<0?1:-1))},{passive:true});
+document.addEventListener('keydown',function(e){if(e.key==='ArrowRight')go(i+1);if(e.key==='ArrowLeft')go(i-1)});
+var h=location.hash.match(/#s=(\w+)/);if(h&&first[h[1]]!=null)i=first[h[1]];
+go(i);
+})();
+</script></body></html>
