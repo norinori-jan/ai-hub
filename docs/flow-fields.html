@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>分野別スライド</title>
+<style>
+:root{--bg:#0f1117;--card:#181b24;--line:#2a2f3d;--tx:#e8eaf0;--dim:#9aa2b5;--ac:#4c9aff;--gold:#f5b83d;--teal:#4fc3b5;--red:#f1556c;--hot:rgba(245,184,61,.14)}
+@media (prefers-color-scheme:light){:root{--bg:#f4f1ea;--card:#fbf9f4;--line:#d9d2c3;--tx:#14213d;--dim:#4f5b73;--ac:#075fc7;--gold:#8a5b00;--teal:#1f7a72;--red:#b3392f;--hot:#fbf1d9}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.7 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif}
+main{max-width:760px;margin:0 auto;padding:12px 14px 90px}
+a{color:var(--ac)}
+.top{position:sticky;top:0;background:var(--bg);padding:8px 0;z-index:5;border-bottom:1px solid var(--line)}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.chip,.btn{min-height:40px;padding:6px 12px;border:1px solid var(--line);border-radius:99px;background:var(--card);color:var(--tx);font:inherit;font-size:14px;cursor:pointer}
+.chip[aria-current=true]{background:var(--ac);color:#fff;border-color:var(--ac)}
+.btn{border-radius:10px;flex:1}.btn.pri{background:var(--ac);color:#fff;border-color:var(--ac)}.btn:disabled{opacity:.4}
+.slide{padding:10px 0}
+.slide.dk{background:#14213d;color:#f4f1ea;border-radius:16px;padding:18px 16px}
+.eyebrow{font-size:13px;font-weight:700;color:var(--teal);letter-spacing:.06em;margin:0}.dk .eyebrow{color:#f2b544}
+h1{font-size:34px;line-height:1.25;margin:10px 0}
+h2{font-size:24px;line-height:1.3;margin:6px 0 14px}
+h3{font-size:18px;margin:2px 0 4px}
+p{margin:6px 0}
+.sub{color:var(--dim)}.dk .sub{color:#c5cddd}
+.lead{font-size:17px}
+.note{color:var(--dim);font-size:14.5px;margin-top:14px}
+.big{font-size:19px;font-weight:700}
+.flow,.cards{display:flex;flex-direction:column;gap:10px;margin:8px 0 12px}
+.step,.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.step.hot{border-color:var(--gold);background:var(--hot)}
+.card.warn{border-color:var(--gold)}.card.danger{border-color:var(--red)}
+.step .n,.card .tag{font-size:13px;font-weight:700;color:var(--teal);margin:0}
+.card.warn .tag{color:var(--gold)}.card.danger .tag{color:var(--red)}
+.step p.t,.card p{font-size:14.5px;color:var(--dim);margin:2px 0 0}
+.flow>.step:not(:last-child)::after{content:"▼";display:block;text-align:center;color:var(--gold);font-size:14px;margin-top:8px;margin-bottom:-6px}
+.tbl{width:100%;border-collapse:collapse;font-size:14px;line-height:1.5}
+.tbl th,.tbl td{text-align:left;vertical-align:top;padding:8px 6px;border-bottom:1px solid var(--line)}
+.tbl th{color:var(--dim);font-weight:700}
+.dk .tbl th{color:#c5cddd}.dk .tbl td{border-color:#2d3a5a}
+.tblwrap{overflow-x:auto}.tbl td:nth-child(2),.tbl th:nth-child(2){min-width:7em}
+.step p.m,.card p.m,.r p.c{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;font-weight:700;color:var(--tx);margin:6px 0 0;word-break:break-all}
+.rows{display:flex;flex-direction:column;gap:8px}.r{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}.r p.g{font-weight:700;margin:0}.r p.c{color:var(--teal)}
+.cols,.col{display:block}
+.memo{margin-top:12px;font-size:14px;color:var(--dim)}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:8px 14px calc(8px + env(safe-area-inset-bottom))}
+.bar .row{max-width:760px;margin:0 auto;flex-wrap:nowrap}
+.pos{min-width:64px;text-align:center;color:var(--dim);font-size:14px}
+</style></head><body><main>
+<div class="top"><div class="row" id="nav"><button class="chip" type="button" data-go="cover">表紙</button><button class="chip" type="button" data-go="g1">Git</button><button class="chip" type="button" data-go="p1">PowerShell</button><button class="chip" type="button" data-go="j1">JavaScript</button><button class="chip" type="button" data-go="s1">SQL</button><button class="chip" type="button" data-go="end">合言葉</button></div></div>
+<div id="slides"><section class="slide dk" id="s-cover" hidden><p class="eyebrow">コマンド学習　分野別</p>
+<h1>分野別 流れスライド</h1>
+<p class="sub">Git／PowerShell／JavaScript／SQL。それぞれ「全体の流れ」「よく使う6つ」「危険と困ったとき」の3枚。</p>
+
+<details class="memo"><summary>メモ</summary><p>各分野は3枚ずつ。1枚目が流れ、2枚目がよく使う操作、3枚目が危険なものと困ったとき。コマンドの全体は、ai-hub の「やりたいこと検索」で引ける。</p></details></section>
+<section class="slide" id="s-g1" hidden><p class="eyebrow">Git　1 / 3　全体の流れ</p>
+<h2>見る → 選ぶ → 記録する → 送る</h2>
+<div class="flow">
+<div class="step"><p class="n">1</p><h3>状態を見る</h3><p class="t">何が変わったか、まず確認</p><p class="m">git status</p></div>
+
+<div class="step"><p class="n">2</p><h3>入れるものを選ぶ</h3><p class="t">コミットに入れるファイルを指定</p><p class="m">git add ファイル</p></div>
+
+<div class="step"><p class="n">3</p><h3>記録する</h3><p class="t">メッセージを付けて履歴に残す</p><p class="m">git commit -m "…"</p></div>
+
+<div class="step hot"><p class="n">4</p><h3>送る</h3><p class="t">GitHub へ。先に最新を取り込む</p><p class="m">git pull --ff-only<br>git push</p></div>
+</div>
+<p class="note">迷ったら git status。打つ前と打った後に見る習慣で、ほとんどの事故は防げる。</p>
+<details class="memo"><summary>メモ</summary><p>Git の基本の一周。状態、選ぶ、記録、送る。push の前に pull --ff-only で最新を取り込むと、衝突に気づける。</p></details></section>
+<section class="slide" id="s-g2" hidden><p class="eyebrow">Git　2 / 3　よく使う6つ</p>
+<h2>やりたいことから、コマンドを引く</h2>
+<div class="rows">
+<div class="r"><p class="g">いまの状態を見たい</p><p class="c">git status</p></div>
+<div class="r"><p class="g">変更の中身を見たい</p><p class="c">git diff</p></div>
+<div class="r"><p class="g">履歴を1行ずつ見たい</p><p class="c">git log --oneline -n 10</p></div>
+<div class="r"><p class="g">新しいブランチで作業したい</p><p class="c">git switch -c ブランチ名</p></div>
+<div class="r"><p class="g">作業を一時的に脇へ置きたい</p><p class="c">git stash push -m "メモ"</p></div>
+<div class="r"><p class="g">脇へ置いた作業を戻したい</p><p class="c">git stash pop</p></div>
+</div>
+<details class="memo"><summary>メモ</summary><p>どれも壊れない操作か、戻せる操作。他の47項目は「やりたいこと検索」で引ける。</p></details></section>
+<section class="slide" id="s-g3" hidden><p class="eyebrow">Git　3 / 3　危険と困ったとき</p>
+<h2>消えるものは、打つ前に確認する</h2>
+<div class="cols">
+<div class="col">
+<div class="card danger"><p class="tag">変更が消える</p><p class="m">git reset --hard HEAD</p><p>未コミットの変更が全部消える。先に git status を見て、残したいなら git stash。</p></div>
+<div class="card danger"><p class="tag">ファイルが元に戻る</p><p class="m">git restore ファイル</p><p>そのファイルの変更が消える。git diff で中身を見てから。</p></div>
+<div class="card warn"><p class="tag">履歴を書き換える</p><p class="m">git commit --amend</p><p>push した後は使わない。</p></div>
+</div>
+<div class="col">
+<div class="card"><p class="tag">add を取り消したい</p><p class="m">git restore --staged ファイル</p><p>変更は残り、コミット対象から外れるだけ。</p></div>
+<div class="card"><p class="tag">コミットを取り消したい</p><p class="m">git revert コミット</p><p>打ち消す新しいコミットを作る。履歴は消えない。</p></div>
+<div class="card"><p class="tag">消えたコミットを探したい</p><p class="m">git reflog</p><p>最近の操作の記録から、戻り先が見つかる。</p></div>
+</div>
+</div>
+<details class="memo"><summary>メモ</summary><p>左は消える操作、右は戻す操作。左を打つ前に git status と git diff。</p></details></section>
+<section class="slide" id="s-p1" hidden><p class="eyebrow">PowerShell　1 / 3　全体の流れ</p>
+<h2>探す → 見る → 試す → 実行する</h2>
+<div class="flow">
+<div class="step"><p class="n">1</p><h3>コマンドを探す</h3><p class="t">名前を忘れても、語の一部で引ける</p><p class="m">Get-Command *語*</p></div>
+
+<div class="step"><p class="n">2</p><h3>使い方を見る</h3><p class="t">例つきで表示される</p><p class="m">Get-Help 名前 -Examples</p></div>
+
+<div class="step hot"><p class="n">3</p><h3>試す</h3><p class="t">消す・変える前に、何が起きるか確認</p><p class="m">… -WhatIf</p></div>
+
+<div class="step"><p class="n">4</p><h3>実行する</h3><p class="t">-WhatIf を外して、同じものを打つ</p><p class="m">Remove-Item ファイル</p></div>
+</div>
+<p class="note">PowerShell は「動詞-名詞」の形。Get は見る、Set は変える、Remove は消す。名前から中身が読める。</p>
+<details class="memo"><summary>メモ</summary><p>探す、使い方を見る、-WhatIf で試す、実行。-WhatIf は消す・変える系で使える安全装置。</p></details></section>
+<section class="slide" id="s-p2" hidden><p class="eyebrow">PowerShell　2 / 3　よく使う6つ</p>
+<h2>やりたいことから、コマンドを引く</h2>
+<div class="rows">
+<div class="r"><p class="g">フォルダの中身を見たい</p><p class="c">Get-ChildItem</p></div>
+<div class="r"><p class="g">ファイルの最後の数行を見たい</p><p class="c">Get-Content ファイル -Tail 20</p></div>
+<div class="r"><p class="g">ファイルから言葉を探したい</p><p class="c">Select-String -Path ファイル -Pattern "語"</p></div>
+<div class="r"><p class="g">ファイルをコピーしたい</p><p class="c">Copy-Item 元 先</p></div>
+<div class="r"><p class="g">CSVを条件で絞りたい</p><p class="c">Import-Csv ファイル | Where-Object { … }</p></div>
+<div class="r"><p class="g">改ざんされていないか比べたい</p><p class="c">Get-FileHash ファイル</p></div>
+</div>
+<details class="memo"><summary>メモ</summary><p>どれも見るだけ、または元ファイルを残す操作。他の43項目は「やりたいこと検索」で引ける。</p></details></section>
+<section class="slide" id="s-p3" hidden><p class="eyebrow">PowerShell　3 / 3　危険と困ったとき</p>
+<h2>消す・上書きは、先に -WhatIf</h2>
+<div class="cols">
+<div class="col">
+<div class="card danger"><p class="tag">ファイルが消える</p><p class="m">Remove-Item ファイル</p><p>ごみ箱に行かず消える。先に -WhatIf を付けて、対象を確認。</p></div>
+<div class="card danger"><p class="tag">中身が上書きされる</p><p class="m">Set-Content -Path ファイル</p><p>元の中身は消える。足したいだけなら Add-Content。</p></div>
+<div class="card warn"><p class="tag">まとめて名前が変わる</p><p class="m">Get-ChildItem *.txt | Rename-Item …</p><p>全部に効く。先に -WhatIf で一覧を確認。</p></div>
+</div>
+<div class="col">
+<div class="card"><p class="tag">コマンド名が思い出せない</p><p class="m">Get-Command *語*</p><p>語の一部で探せる。</p></div>
+<div class="card"><p class="tag">使い方がわからない</p><p class="m">Get-Help 名前 -Examples</p><p>例を見て、そのまま真似できる。</p></div>
+<div class="card"><p class="tag">結果にどんな項目がある？</p><p class="m">コマンド | Get-Member</p><p>列の名前がわかれば、絞り込みも書ける。</p></div>
+</div>
+</div>
+<details class="memo"><summary>メモ</summary><p>左は消える・変わる操作。右は迷ったときの3つの調べ方。</p></details></section>
+<section class="slide" id="s-j1" hidden><p class="eyebrow">JavaScript　1 / 3　全体の流れ</p>
+<h2>取る → 変える → 出す → 保存する</h2>
+<div class="flow">
+<div class="step"><p class="n">1</p><h3>データを取る</h3><p class="t">画面の要素、または通信で</p><p class="m">querySelector<br>fetch</p></div>
+
+<div class="step"><p class="n">2</p><h3>変える</h3><p class="t">配列を絞る、並べる、変換する</p><p class="m">filter / map<br>find / reduce</p></div>
+
+<div class="step"><p class="n">3</p><h3>画面に出す</h3><p class="t">文字を書き換える</p><p class="m">el.textContent = …</p></div>
+
+<div class="step hot"><p class="n">4</p><h3>保存する</h3><p class="t">閉じても残したいとき</p><p class="m">localStorage<br>.setItem</p></div>
+</div>
+<p class="note">困ったら途中の値を console.log で見る。どこで想定と違ったかがわかる。</p>
+<details class="memo"><summary>メモ</summary><p>JavaScript の基本の流れ。データを取り、配列の道具で変え、画面に出し、必要なら保存する。</p></details></section>
+<section class="slide" id="s-j2" hidden><p class="eyebrow">JavaScript　2 / 3　よく使う6つ</p>
+<h2>やりたいことから、書き方を引く</h2>
+<div class="rows">
+<div class="r"><p class="g">条件に合うものだけ残したい</p><p class="c">arr.filter(x =&gt; 条件)</p></div>
+<div class="r"><p class="g">全部の要素を変換したい</p><p class="c">arr.map(x =&gt; 式)</p></div>
+<div class="r"><p class="g">最初の1つを見つけたい</p><p class="c">arr.find(x =&gt; 条件)</p></div>
+<div class="r"><p class="g">重複をなくしたい</p><p class="c">[...new Set(arr)]</p></div>
+<div class="r"><p class="g">JSON を扱いたい</p><p class="c">JSON.parse(文字) / JSON.stringify(obj)</p></div>
+<div class="r"><p class="g">URLからデータを取りたい</p><p class="c">await fetch(URL)</p></div>
+</div>
+<details class="memo"><summary>メモ</summary><p>filter、map、find は元の配列を変えない。他の35項目は「やりたいこと検索」で引ける。</p></details></section>
+<section class="slide" id="s-j3" hidden><p class="eyebrow">JavaScript　3 / 3　注意と困ったとき</p>
+<h2>元の配列が変わる操作に気をつける</h2>
+<div class="cols">
+<div class="col">
+<div class="card warn"><p class="tag">元の配列が並び替わる</p><p class="m">arr.sort(…)</p><p>sort は元を直接変える。残したいなら [...arr] でコピーしてから。</p></div>
+<div class="card warn"><p class="tag">元の配列に足される</p><p class="m">arr.push(値)</p><p>元を直接変える。元を残したいなら [...arr, 値]。</p></div>
+<div class="card danger"><p class="tag">保存が上書きされる</p><p class="m">localStorage.setItem(キー, 値)</p><p>同じキーの古い値は消える。キー名は重ならないように。</p></div>
+</div>
+<div class="col">
+<div class="card"><p class="tag">エラーで止まる</p><p class="m">try { … } catch (e) { … }</p><p>失敗を受け止めて、続きを動かせる。</p></div>
+<div class="card"><p class="tag">通信の結果が空になる</p><p class="m">await fetch(URL)</p><p>await を付け忘れていないか。async 関数の中で使う。</p></div>
+<div class="card"><p class="tag">JSON.parse で落ちる</p><p class="m">JSON.parse(文字列)</p><p>形が壊れた文字だと失敗する。try で囲む。</p></div>
+</div>
+</div>
+<details class="memo"><summary>メモ</summary><p>左は元のデータが変わる操作。右は止まったときの確認先。</p></details></section>
+<section class="slide" id="s-s1" hidden><p class="eyebrow">SQL　1 / 3　全体の流れ</p>
+<h2>見る → 絞る → まとめる → つなぐ</h2>
+<div class="flow">
+<div class="step"><p class="n">1</p><h3>少し見る</h3><p class="t">まず中身を数行だけ確認</p><p class="m">SELECT * FROM 表<br>LIMIT 10;</p></div>
+
+<div class="step"><p class="n">2</p><h3>絞る</h3><p class="t">条件に合う行だけ</p><p class="m">WHERE 列 = '値'</p></div>
+
+<div class="step"><p class="n">3</p><h3>まとめる</h3><p class="t">値ごとの件数や合計</p><p class="m">GROUP BY 列</p></div>
+
+<div class="step hot"><p class="n">4</p><h3>つなぐ</h3><p class="t">2つの表を、共通の列で</p><p class="m">JOIN 表B<br>ON a.キー = b.キー</p></div>
+</div>
+<p class="note">SELECT は見るだけで、データは変わらない。迷ったら SELECT から始める。</p>
+<details class="memo"><summary>メモ</summary><p>SQL の基本の流れ。SELECT は読むだけなので安全。変えるのは INSERT、UPDATE、DELETE。</p></details></section>
+<section class="slide" id="s-s2" hidden><p class="eyebrow">SQL　2 / 3　よく使う6つ</p>
+<h2>やりたいことから、書き方を引く</h2>
+<div class="rows">
+<div class="r"><p class="g">表の中身を少しだけ見たい</p><p class="c">SELECT * FROM 表 LIMIT 10;</p></div>
+<div class="r"><p class="g">条件に合う行だけ出したい</p><p class="c">… WHERE 列 = '値';</p></div>
+<div class="r"><p class="g">大きい順に並べたい</p><p class="c">… ORDER BY 列 DESC;</p></div>
+<div class="r"><p class="g">行数を数えたい</p><p class="c">SELECT COUNT(*) FROM 表;</p></div>
+<div class="r"><p class="g">値ごとの件数を出したい</p><p class="c">SELECT 列, COUNT(*) … GROUP BY 列;</p></div>
+<div class="r"><p class="g">言葉を含む行を探したい</p><p class="c">… WHERE 列 LIKE '%語%';</p></div>
+</div>
+<details class="memo"><summary>メモ</summary><p>全部 SELECT なので、データは変わらない。他の25項目は「やりたいこと検索」で引ける。</p></details></section>
+<section class="slide" id="s-s3" hidden><p class="eyebrow">SQL　3 / 3　危険と困ったとき</p>
+<h2>変える前に、同じ条件で SELECT する</h2>
+<div class="cols">
+<div class="col">
+<div class="card danger"><p class="tag">全行が書き換わる</p><p class="m">UPDATE 表 SET 列 = 値 WHERE 条件;</p><p>WHERE を付け忘れると全行が対象。先に同じ WHERE で SELECT して、件数を確認。</p></div>
+<div class="card danger"><p class="tag">全行が消える</p><p class="m">DELETE FROM 表 WHERE 条件;</p><p>これも WHERE が命。先に SELECT で対象を確認してから。</p></div>
+<div class="card warn"><p class="tag">戻せるように試す</p><p class="m">BEGIN; … ROLLBACK;</p><p>結果を見て、よければ COMMIT、だめなら ROLLBACK。</p></div>
+</div>
+<div class="col">
+<div class="card"><p class="tag">重複を見つけたい</p><p class="m">GROUP BY 列 HAVING COUNT(*) &gt; 1</p><p>同じ値が2件以上ある行がわかる。</p></div>
+<div class="card"><p class="tag">空の行が出てこない</p><p class="m">WHERE 列 IS NULL</p><p>空は = では探せない。IS NULL を使う。</p></div>
+<div class="card"><p class="tag">クエリが遅い</p><p class="m">EXPLAIN クエリ</p><p>どう実行されるかを見て、索引の要不要を考える。</p></div>
+</div>
+</div>
+<details class="memo"><summary>メモ</summary><p>左は書き換え・削除。WHERE と先行 SELECT が防ぎ方。右は困ったときの3つ。</p></details></section>
+<section class="slide dk" id="s-end" hidden><p class="eyebrow">どの分野でも同じ</p>
+<h2>困ったときの合言葉</h2>
+<div class="cols">
+<div class="col"><p class="big">1　まず見る</p><p class="sub">status／Get-ChildItem／console.log／SELECT。見るだけの操作から始める。</p></div>
+<div class="col"><p class="big">2　試してから</p><p class="sub">-WhatIf、同じ条件の SELECT、BEGIN。消す・変える前に、対象を確認する。</p></div>
+<div class="col"><p class="big">3　引く</p><p class="sub">やりたいことを日本語で書けば、150項目からコマンドが出てくる。</p></div>
+</div>
+<details class="memo"><summary>メモ</summary><p>三つの合言葉。見る、試す、引く。ai-hub の「やりたいこと検索」と「分野別スライド」を行き来して使う。</p></details></section></div>
+<p class="sub" style="margin-top:20px"><a href="../index.html">AI-HUBへ戻る</a> ／ <a href="command-finder.html">やりたいこと検索</a></p>
+</main>
+<div class="bar"><div class="row"><button class="btn" id="prev" type="button">‹ 前へ</button><span class="pos" id="pos"></span><button class="btn pri" id="next" type="button">次へ ›</button></div></div>
+<script>
+(function(){
+var S=[].slice.call(document.querySelectorAll('.slide')),i=0,KEY='aihub-flowfields-v1';
+var first={cover:0};S.forEach(function(s,k){first[s.id.slice(2)]=k});
+try{var v=parseInt(localStorage.getItem(KEY),10);if(v>=0&&v<S.length)i=v}catch(e){}
+function go(n){i=Math.max(0,Math.min(S.length-1,n));S.forEach(function(s,k){s.hidden=k!==i});
+ document.getElementById('pos').textContent=(i+1)+' / '+S.length;
+ document.getElementById('prev').disabled=i===0;document.getElementById('next').disabled=i===S.length-1;
+ var cur='cover',ks=Object.keys(first);ks.forEach(function(k){if(first[k]<=i)cur=k});
+ [].forEach.call(document.querySelectorAll('#nav .chip'),function(b){b.setAttribute('aria-current',String(b.dataset.go===cur))});
+ try{localStorage.setItem(KEY,String(i))}catch(e){}window.scrollTo(0,0)}
+document.getElementById('prev').onclick=function(){go(i-1)};
+document.getElementById('next').onclick=function(){go(i+1)};
+document.getElementById('nav').onclick=function(e){var b=e.target.closest('button');if(b)go(first[b.dataset.go])};
+var x0=null;document.addEventListener('touchstart',function(e){x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});var y0=0;
+document.addEventListener('touchend',function(e){if(x0==null)return;var dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;x0=null;if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*2)go(i+(dx<0?1:-1))},{passive:true});
+document.addEventListener('keydown',function(e){if(e.key==='ArrowRight')go(i+1);if(e.key==='ArrowLeft')go(i-1)});
+var h=location.hash.match(/#s=(\w+)/);if(h&&first[h[1]]!=null)i=first[h[1]];
+go(i);
+})();
+</script></body></html>
